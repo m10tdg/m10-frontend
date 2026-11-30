@@ -11,6 +11,12 @@ import { LicenseManagement } from "@/pages/license/License";
 import { LogsReports } from "@/pages/logsReports/LogsReports";
 import { SystemSettings } from "@/pages/systemSettings.tsx/systemSettings";
 import { TestEnvironments } from "@/pages/testEnvironments/TestEnvironments";
+import { LiveSessionPage } from "@/pages/testEnvironments/LiveSessionPage";
+import { ComparePage } from "@/pages/testEnvironments/ComparePage";
+import { VisualRunPage } from "@/pages/testEnvironments/VisualRunPage";
+import { AnalyticsReportPage } from "@/pages/testEnvironments/AnalyticsReportPage";
+import { RecorderTestPage } from "@/pages/testEnvironments/RecorderTestPage";
+import { TestRunPage } from "@/pages/testEnvironments/TestRunPage";
 import { MyTester } from "@/pages/myTester/MyTester";
 import { OwnerLoginPage } from "@/pages/owner/OwnerLogin";
 import { OwnerLayout } from "@/pages/owner/OwnerLayout";
@@ -49,6 +55,12 @@ export const router = createBrowserRouter([
       { path: "/admin/logs-reports", element: <LogsReports /> },
       { path: "/admin/settings", element: <SystemSettings /> },
       { path: "/admin/test-environments", element: <TestEnvironments /> },
+      { path: "/admin/test-environments/live/:id", element: <LiveSessionPage /> },
+      { path: "/admin/test-environments/compare/:id", element: <ComparePage /> },
+      { path: "/admin/test-environments/visual/:id", element: <VisualRunPage /> },
+      { path: "/admin/test-environments/analytics/:id", element: <AnalyticsReportPage /> },
+      { path: "/admin/test-environments/recorder/:id", element: <RecorderTestPage /> },
+      { path: "/admin/test-environments/runs/:id", element: <TestRunPage /> },
       { path: "/admin/my-tester", element: <MyTester /> },
     ],
   },

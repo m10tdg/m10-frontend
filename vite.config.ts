@@ -44,6 +44,13 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           rewrite: (requestPath) => requestPath.replace(/^\/backend-api/, ''),
         },
+        // M10 BrowseEmAll service (live browsers stream over WebSockets).
+        '/bea-api': {
+          target: env.VITE_BEA_PROXY_TARGET || 'http://localhost:4007',
+          changeOrigin: true,
+          ws: true,
+          rewrite: (requestPath) => requestPath.replace(/^\/bea-api/, ''),
+        },
       },
     },
   }
