@@ -28,3 +28,9 @@ export const authServiceApi = axios.create({
 export const backendServiceApi = axios.create({
   baseURL: import.meta.env.VITE_BACKEND_SERVICE_URL || "/backend-api",
 });
+
+// M10 BrowseEmAll service (live testing, compare, visual, analytics, recorder, Selenium Grid).
+// Defaults to the Vite proxy so WebSocket streams share the frontend origin.
+export const BEA_BASE_URL: string = (import.meta.env.VITE_BEA_SERVICE_URL || "/bea-api").replace(/\/+$/, "");
+
+export const browseEmAllApi = axios.create({ baseURL: BEA_BASE_URL });
