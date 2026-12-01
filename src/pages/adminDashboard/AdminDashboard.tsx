@@ -42,33 +42,14 @@ import { useUserStore } from "@/shared/stores/user-store";
 import { primary, danger, warning, success, bg } from "@/shared/styles/colors";
 import { getDashboard } from "@/features/browseEmAll/api";
 import { listTeamMembers, type TeamMember } from "@/features/auth/api";
-import type { DashboardData, DashboardItem, DashboardKind } from "@/entities/browseEmAll";
+import { DETAIL_ROUTE, fill, formatDuration } from "@/features/browseEmAll/format";
+import type { DashboardData, DashboardItem } from "@/entities/browseEmAll";
 
 const REFRESH_MS = 30_000;
 const AVATAR_COLORS = [primary, "#7048E8", success, warning, "#E64980"];
 const ENV_ROUTES = "/admin/test-environments";
 
-// Where each kind of test opens in Test Environments.
-const DETAIL_ROUTE: Record<DashboardKind, string> = {
-  live: `${ENV_ROUTES}/live`,
-  compare: `${ENV_ROUTES}/compare`,
-  visual: `${ENV_ROUTES}/visual`,
-  analytics: `${ENV_ROUTES}/analytics`,
-  recorder: `${ENV_ROUTES}/runs`,
-};
-
-const fill = (template: string, values: Record<string, string | number>) =>
-  Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, String(value)), template);
-
 const percent = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0);
-
-function formatDuration(ms: number | null): string {
-  if (ms == null) return "—";
-  const totalSeconds = Math.round(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return minutes > 0 ? `${minutes}m ${String(seconds).padStart(2, "0")}s` : `${seconds}s`;
-}
 
 function useRelativeTime(locale: string) {
   return useMemo(() => {

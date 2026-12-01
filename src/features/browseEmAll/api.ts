@@ -18,6 +18,10 @@ import type {
   Grid,
   GridStatus,
   LiveSession,
+  LogEntry,
+  LogFilters,
+  LogPage,
+  LogSummary,
   Locator,
   SelectorHealth,
   Suite,
@@ -70,6 +74,14 @@ const del = async <T = { ok: true }>(url: string) => (await browseEmAllApi.delet
 // ── General ──
 export const getStats = () => get<BeaStats>("/stats");
 export const getDashboard = () => get<DashboardData>("/dashboard");
+
+// ── Activity log ──
+const logParams = (f: LogFilters) => ({ range: f.range, level: f.level, source: f.source, q: f.q?.trim() || undefined });
+export const listLogs = (filters: LogFilters, page: number, pageSize: number) =>
+  get<LogPage>("/logs", { ...logParams(filters), page, pageSize });
+export const getLogSummary = (range: LogFilters["range"]) => get<LogSummary>("/logs/summary", { range });
+export const exportLogs = (filters: LogFilters) =>
+  get<{ items: LogEntry[]; truncated: boolean; limit: number }>("/logs/export", logParams(filters));
 export const listBrowsers = async () => (await get<{ items: BrowserInfo[] }>("/browsers")).items;
 
 // ── Live testing ──

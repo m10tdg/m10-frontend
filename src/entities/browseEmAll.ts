@@ -436,3 +436,51 @@ export interface DashboardData {
     }[];
   };
 }
+
+// ── Activity log ─────────────────────────────────────────────────────────────
+
+export type LogLevel = "error" | "warning" | "info" | "success";
+export type LogRange = "24h" | "7d" | "30d" | "90d";
+
+export interface LogEntry {
+  id: string;
+  createdAt: string;
+  level: LogLevel;
+  source: DashboardKind;
+  /** The feature's own status (e.g. "flaky", "closed", "warning"). */
+  status: string;
+  outcome: DashboardStatus;
+  name: string;
+  url: string | null;
+  browsers: string[];
+  userId: string;
+  durationMs: number | null;
+  error: string | null;
+  details: Record<string, unknown>;
+}
+
+export interface LogFilters {
+  range: LogRange;
+  level?: LogLevel;
+  source?: DashboardKind;
+  q?: string;
+}
+
+export interface LogPage {
+  items: LogEntry[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface LogSummary {
+  range: LogRange;
+  unit: "hour" | "day";
+  total: number;
+  previousTotal: number;
+  today: number;
+  avgDurationMs: number | null;
+  byLevel: Record<LogLevel, number>;
+  bySource: { source: DashboardKind; total: number; errors: number }[];
+  timeline: ({ bucket: string } & Record<LogLevel, number>)[];
+}
