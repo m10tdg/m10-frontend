@@ -10,6 +10,7 @@ import type {
   BeaStats,
   BrowserInfo,
   BrowserName,
+  DashboardData,
   CompareSnapshot,
   Comparison,
   ComparisonSummary,
@@ -68,6 +69,7 @@ const del = async <T = { ok: true }>(url: string) => (await browseEmAllApi.delet
 
 // ── General ──
 export const getStats = () => get<BeaStats>("/stats");
+export const getDashboard = () => get<DashboardData>("/dashboard");
 export const listBrowsers = async () => (await get<{ items: BrowserInfo[] }>("/browsers")).items;
 
 // ── Live testing ──
