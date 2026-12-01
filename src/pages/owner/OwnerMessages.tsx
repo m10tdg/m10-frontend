@@ -1,7 +1,12 @@
-import { useState, type FormEvent } from "react";
-import { Check, Inbox, Mail, MailOpen, Send } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Check, ChevronLeft, ChevronRight, Inbox, Mail, MailOpen, Send } from "lucide-react";
 
-import { listMessages, replyToMessage, updateMessageReadStatus } from "@/features/owner/api";
+import {
+  listMessages,
+  replyToMessage,
+  updateMessageReadStatus,
+  type MessagePage,
+} from "@/features/owner/api";
 import { ownerTranslations } from "@/shared/config/translations/owner";
 import { useLangStore } from "@/shared/stores/langStore";
 import type { ContactMessage } from "@/entities/contact";
@@ -9,12 +14,29 @@ import { Notice } from "@/pages/owner/components/Notice";
 import { RefreshButton } from "@/pages/owner/components/RefreshButton";
 import { useOwnerResource } from "@/pages/owner/useOwnerResource";
 
-const NO_MESSAGES: ContactMessage[] = [];
+const PAGE_SIZE = 10;
+const EMPTY_PAGE: MessagePage = { items: [], page: 1, pageSize: PAGE_SIZE, total: 0, unread: 0 };
 
 export function OwnerMessagesPage() {
   const { lang } = useLangStore();
   const tx = ownerTranslations[lang];
-  const { data: messages, loading, failed, reload } = useOwnerResource(listMessages, NO_MESSAGES);
+  const [page, setPage] = useState(1);
+  const fetchPage = useCallback(() => listMessages(page, PAGE_SIZE), [page]);
+  const { data, loading, failed, reload } = useOwnerResource(fetchPage, EMPTY_PAGE);
+  const messages = data.items;
+  const totalPages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
+
+  // If the current page no longer exists (e.g. total shrank), jump to the last valid page.
+  useEffect(() => {
+    if (!loading && page > totalPages) setPage(totalPages);
+  }, [loading, page, totalPages]);
+
+  function goToPage(next: number) {
+    setPage(next);
+    setActionError(null);
+    setReplySentFor(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   const dateLocale = lang === "tr" ? "tr-TR" : lang === "de" ? "de-DE" : "en-US";
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [pendingAction, setPendingAction] = useState<string | null>(null);
@@ -196,6 +218,47 @@ export function OwnerMessagesPage() {
             </article>
           ))}
           {loading && <p className="py-2 text-center text-sm text-gray-500">{tx.refresh}…</p>}
+          {data.total > 0 && (
+            <nav
+              aria-label={tx.messages.title}
+              className="flex flex-col items-center justify-between gap-3 pt-2 sm:flex-row"
+            >
+              <p className="text-sm text-gray-500">
+                {tx.messages.showing
+                  .replace("{from}", String((data.page - 1) * PAGE_SIZE + 1))
+                  .replace("{to}", String((data.page - 1) * PAGE_SIZE + messages.length))
+                  .replace("{total}", String(data.total))
+                  .replace("{unread}", String(data.unread))}
+              </p>
+              {totalPages > 1 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={loading || page <= 1}
+                    onClick={() => goToPage(page - 1)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    {tx.messages.previous}
+                  </button>
+                  <span className="px-2 text-sm text-gray-600" aria-live="polite">
+                    {tx.messages.pageOf
+                      .replace("{page}", String(page))
+                      .replace("{pages}", String(totalPages))}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={loading || page >= totalPages}
+                    onClick={() => goToPage(page + 1)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {tx.messages.next}
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+            </nav>
+          )}
         </div>
       )}
     </>

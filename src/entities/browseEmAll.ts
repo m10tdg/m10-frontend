@@ -387,3 +387,52 @@ export interface Grid {
   canDrain: boolean;
   status: GridStatus;
 }
+
+// ── Admin dashboard ──────────────────────────────────────────────────────────
+
+export type DashboardKind = "live" | "compare" | "visual" | "analytics" | "recorder";
+export type DashboardStatus = "passed" | "failed" | "running" | "queued" | "cancelled";
+
+export interface DashboardItem {
+  id: string;
+  kind: DashboardKind;
+  name: string;
+  url: string | null;
+  browsers: string[];
+  userId: string;
+  status: DashboardStatus;
+  durationMs: number | null;
+  error: string | null;
+  createdAt: string;
+}
+
+export interface DashboardData {
+  overview: {
+    total: number;
+    passed: number;
+    failed: number;
+    running: number;
+    queued: number;
+    thisWeek: number;
+    lastWeek: number;
+    passedThisWeek: number;
+    failedThisWeek: number;
+  };
+  trend: { date: string; passed: number; failed: number }[];
+  recent: DashboardItem[];
+  failures: DashboardItem[];
+  topUsers: { userId: string; tests: number; passed: number }[];
+  environments: {
+    browsers: { name: BrowserName; label: string; available: boolean; version: string | null; active: number }[];
+    grids: {
+      id: string;
+      name: string;
+      shared: boolean;
+      reachable: boolean;
+      sessionCount: number;
+      totalSlots: number;
+      queueSize: number;
+      nodeCount: number;
+    }[];
+  };
+}

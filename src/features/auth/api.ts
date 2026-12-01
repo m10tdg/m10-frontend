@@ -28,3 +28,18 @@ export async function completePasswordSetup(
   );
   return response.data;
 }
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  role: string;
+  created_at: string;
+}
+
+// Names and roles of everyone in the signed-in user's workspace.
+export async function listTeamMembers(token: string): Promise<TeamMember[]> {
+  const response = await authServiceApi.get<{ items: TeamMember[] }>("/auth/users", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return response.data.items;
+}

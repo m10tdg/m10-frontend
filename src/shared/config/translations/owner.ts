@@ -94,6 +94,10 @@ const en = {
     replied: "Replied",
     replySent: "Reply sent to the sender.",
     actionFailed: "This action failed. Please try again.",
+    previous: "Previous",
+    next: "Next",
+    pageOf: "Page {page} of {pages}",
+    showing: "Showing {from}–{to} of {total} · {unread} unread",
   },
   errors: {
     required: "This field is required.",
@@ -202,6 +206,10 @@ export const ownerTranslations: Record<Lang, OwnerTranslations> = {
       replied: "Yanıtlandı",
       replySent: "Yanıt gönderene e-posta ile iletildi.",
       actionFailed: "İşlem başarısız oldu. Lütfen tekrar deneyin.",
+      previous: "Önceki",
+      next: "Sonraki",
+      pageOf: "Sayfa {page} / {pages}",
+      showing: "{total} mesajdan {from}–{to} gösteriliyor · {unread} okunmamış",
     },
     errors: {
       required: "Bu alan zorunludur.",
@@ -305,6 +313,10 @@ export const ownerTranslations: Record<Lang, OwnerTranslations> = {
       replied: "Beantwortet",
       replySent: "Antwort wurde per E-Mail gesendet.",
       actionFailed: "Aktion fehlgeschlagen. Bitte erneut versuchen.",
+      previous: "Zurück",
+      next: "Weiter",
+      pageOf: "Seite {page} von {pages}",
+      showing: "{from}–{to} von {total} · {unread} ungelesen",
     },
     errors: {
       required: "Dieses Feld ist erforderlich.",

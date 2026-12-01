@@ -1,5 +1,7 @@
 // src/shared/lib/api.ts
 import axios from "axios";
+import { getApiErrorStatus } from "@/shared/lib/apiError";
+import { useUserStore } from "@/shared/stores/user-store";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -19,6 +21,18 @@ export const runServiceApi = axios.create({
 
 export const dashboardServiceApi = axios.create({
   baseURL: import.meta.env.VITE_DASHBOARD_SERVICE_URL || "/dashboard-api",
+});
+
+// dashboard-service only answers signed-in tenant users: send their token and
+// end the session when the service rejects it.
+dashboardServiceApi.interceptors.request.use((cfg) => {
+  const token = useUserStore.getState().token;
+  if (token) cfg.headers.set("Authorization", `Bearer ${token}`);
+  return cfg;
+});
+dashboardServiceApi.interceptors.response.use(undefined, (error) => {
+  if (getApiErrorStatus(error) === 401) useUserStore.getState().logout();
+  return Promise.reject(error);
 });
 
 export const authServiceApi = axios.create({

@@ -5,6 +5,13 @@ import { langLabels } from '@/shared/config/i18n'
 import type { Lang } from '@/shared/stores/types'
 import { Link } from 'react-router-dom'
 
+// Routes for footer links, by section and position in `tx.footer.links[section]`.
+// `null` entries have no page yet and render as plain placeholders.
+const FOOTER_ROUTES: Partial<Record<'product' | 'company' | 'support', (string | null)[]>> = {
+  product: ['/features', '/pricing', null, null],
+  company: ['/about', '/blog', null, '/contact'],
+  support: ['/help', null, '/security', '/privacy'],
+}
 
 export function FooterWidget() {
   
@@ -75,17 +82,9 @@ export function FooterWidget() {
                 <ul className="space-y-2.5">
                   {tx.footer.links[section].map((link: string, i: number) => (
                     <li key={i}>
-                      {section === "company" && i <= 3 && i !== 2 ? (
+                      {FOOTER_ROUTES[section]?.[i] ? (
                         <Link
-                          to={i === 0 ? "/about" : i === 1 ? "/blog" : "/contact"}
-                          className="text-sm text-gray-400 hover:text-white transition-colors"
-                          style={{ fontFamily: "Inter, sans-serif" }}
-                        >
-                          {link}
-                        </Link>
-                      ) : section === "support" && i === 0 ? (
-                        <Link
-                          to="/help"
+                          to={FOOTER_ROUTES[section][i]!}
                           className="text-sm text-gray-400 hover:text-white transition-colors"
                           style={{ fontFamily: "Inter, sans-serif" }}
                         >

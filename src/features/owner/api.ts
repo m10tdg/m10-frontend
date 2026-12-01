@@ -72,12 +72,21 @@ export function createOwner(payload: CreateOwnerPayload): Promise<OwnerSummary> 
   });
 }
 
-export function listMessages(): Promise<ContactMessage[]> {
+export interface MessagePage {
+  items: ContactMessage[];
+  page: number;
+  pageSize: number;
+  total: number;
+  unread: number;
+}
+
+export function listMessages(page = 1, pageSize = 10): Promise<MessagePage> {
   return withOwnerSession(async () => {
-    const response = await backendServiceApi.get<{ items: ContactMessage[] }>("/owner/messages", {
+    const response = await backendServiceApi.get<MessagePage>("/owner/messages", {
       headers: ownerHeaders(),
+      params: { page, pageSize },
     });
-    return response.data.items;
+    return response.data;
   });
 }
 
