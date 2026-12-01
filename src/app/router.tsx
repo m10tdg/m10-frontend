@@ -1,5 +1,6 @@
 // src/app/router.tsx
 import { createBrowserRouter } from "react-router-dom";
+import { RootLayout } from "@/app/RootLayout";
 import Home from "@/pages/home/home";
 import { LoginPage } from "@/pages/auth/Login";
 import { RegisterPage } from "@/pages/auth/Register";
@@ -29,55 +30,85 @@ import { BlogPage, BlogPostPage } from "@/pages/blog/BlogPages";
 import { AboutPage } from "@/pages/about/AboutPage";
 import { HelpCenterPage } from "@/pages/help/HelpCenterPage";
 import { OwnerBlogsPage } from "@/pages/owner/OwnerBlogs";
+import { PrivacyPage, SecurityPage } from "@/pages/legal/LegalPages";
+import { FeaturesPage } from "@/pages/marketing/FeaturesPage";
+import { PricingPage } from "@/pages/marketing/PricingPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { RequireOwner } from "@/features/owner/RequireOwner";
 
 export const router = createBrowserRouter([
-  { path: "/", element: <Home /> },
-  { path: "/contact", element: <ContactPage /> },
-  { path: "/about", element: <AboutPage /> },
-  { path: "/help", element: <HelpCenterPage /> },
-  { path: "/blog", element: <BlogPage /> },
-  { path: "/blog/:slug", element: <BlogPostPage /> },
-  { path: "/login", element: <LoginPage /> },
-  { path: "/register", element: <RegisterPage /> },
-  // Reached from invitation emails (tenant admins and platform owners)
-  { path: "/set-password", element: <SetPasswordPage /> },
-
-  // Tenant users (signed in through /login)
   {
-    element: <RequireAuth />,
+    element: <RootLayout />,
     children: [
-      { path: "/admin", element: <AdminDashboard /> },
-      { path: "/profile", element: <ProfilePage /> },
-      { path: "/admin/users", element: <UserManagement /> },
-      { path: "/admin/licenses", element: <LicenseManagement /> },
-      { path: "/admin/logs-reports", element: <LogsReports /> },
-      { path: "/admin/settings", element: <SystemSettings /> },
-      { path: "/admin/test-environments", element: <TestEnvironments /> },
-      { path: "/admin/test-environments/live/:id", element: <LiveSessionPage /> },
-      { path: "/admin/test-environments/compare/:id", element: <ComparePage /> },
-      { path: "/admin/test-environments/visual/:id", element: <VisualRunPage /> },
-      { path: "/admin/test-environments/analytics/:id", element: <AnalyticsReportPage /> },
-      { path: "/admin/test-environments/recorder/:id", element: <RecorderTestPage /> },
-      { path: "/admin/test-environments/runs/:id", element: <TestRunPage /> },
-      { path: "/admin/my-tester", element: <MyTester /> },
-    ],
-  },
+      { path: "/", element: <Home /> },
+      { path: "/contact", element: <ContactPage /> },
+      { path: "/about", element: <AboutPage /> },
+      { path: "/help", element: <HelpCenterPage /> },
+      { path: "/features", element: <FeaturesPage /> },
+      { path: "/pricing", element: <PricingPage /> },
+      { path: "/privacy", element: <PrivacyPage /> },
+      { path: "/security", element: <SecurityPage /> },
+      { path: "/blog", element: <BlogPage /> },
+      { path: "/blog/:slug", element: <BlogPostPage /> },
+      { path: "/login", element: <LoginPage /> },
+      { path: "/register", element: <RegisterPage /> },
+      // Reached from invitation emails (tenant admins and platform owners)
+      { path: "/set-password", element: <SetPasswordPage /> },
 
-  // M10 platform owners
-  { path: "/owner/login", element: <OwnerLoginPage /> },
-  {
-    element: <RequireOwner />,
-    children: [
+      // Tenant users (signed in through /login)
       {
-        element: <OwnerLayout />,
+        element: <RequireAuth />,
         children: [
-          { path: "/owner", element: <OwnerOverviewPage /> },
-          { path: "/owner/tenants", element: <OwnerTenantsPage /> },
-          { path: "/owner/owners", element: <OwnerOwnersPage /> },
-          { path: "/owner/messages", element: <OwnerMessagesPage /> },
-          { path: "/owner/blogs", element: <OwnerBlogsPage /> },
+          { path: "/admin", element: <AdminDashboard /> },
+          { path: "/profile", element: <ProfilePage /> },
+          { path: "/admin/users", element: <UserManagement /> },
+          { path: "/admin/licenses", element: <LicenseManagement /> },
+          { path: "/admin/logs-reports", element: <LogsReports /> },
+          { path: "/admin/settings", element: <SystemSettings /> },
+          { path: "/admin/test-environments", element: <TestEnvironments /> },
+          {
+            path: "/admin/test-environments/live/:id",
+            element: <LiveSessionPage />,
+          },
+          {
+            path: "/admin/test-environments/compare/:id",
+            element: <ComparePage />,
+          },
+          {
+            path: "/admin/test-environments/visual/:id",
+            element: <VisualRunPage />,
+          },
+          {
+            path: "/admin/test-environments/analytics/:id",
+            element: <AnalyticsReportPage />,
+          },
+          {
+            path: "/admin/test-environments/recorder/:id",
+            element: <RecorderTestPage />,
+          },
+          {
+            path: "/admin/test-environments/runs/:id",
+            element: <TestRunPage />,
+          },
+          { path: "/admin/my-tester", element: <MyTester /> },
+        ],
+      },
+
+      // M10 platform owners
+      { path: "/owner/login", element: <OwnerLoginPage /> },
+      {
+        element: <RequireOwner />,
+        children: [
+          {
+            element: <OwnerLayout />,
+            children: [
+              { path: "/owner", element: <OwnerOverviewPage /> },
+              { path: "/owner/tenants", element: <OwnerTenantsPage /> },
+              { path: "/owner/owners", element: <OwnerOwnersPage /> },
+              { path: "/owner/messages", element: <OwnerMessagesPage /> },
+              { path: "/owner/blogs", element: <OwnerBlogsPage /> },
+            ],
+          },
         ],
       },
     ],
