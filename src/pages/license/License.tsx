@@ -1,1234 +1,678 @@
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
-  CreditCard,
-  Download,
-  Eye,
-  RefreshCw,
-  XCircle,
-  Check,
-  X,
-  Calendar,
-  Users,
-  DollarSign,
   AlertTriangle,
+  BadgeCheck,
+  CalendarClock,
+  Check,
+  Clock,
+  History,
+  Inbox,
+  Loader2,
+  Package,
+  RefreshCw,
+  Send,
+  Shield,
   Star,
+  Users,
+  X,
 } from "lucide-react";
-
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-} from "recharts";
 
 import { AdminSidebar } from "@/shared/ui/admin/components/AdminSidebar";
 import { TopBar } from "@/shared/ui/admin/components/TopBar";
 import { StatCard } from "@/shared/ui/admin/components/StatCard";
-import { LicenseTypeBadge } from "@/pages/license/components/LicenseTypeBadge";
 import { LicenseStatusBadge } from "@/pages/license/components/LicenseStatusBadge";
-
 import { useLangStore } from "@/shared/stores/langStore";
 import { primary, danger, warning, success, bg } from "@/shared/styles/colors";
-import {
-  activeLicenses as initialLicenses,
-  licenseStats,
-  licenseHistory,
-  availableLicenses,
-  usageData,
-} from "@/entities/licenseManagement";
+import { getApiErrorStatus } from "@/shared/lib/apiError";
+import { fill } from "@/features/browseEmAll/format";
+import { daysUntil, formatDay, formatPrice, localeOf } from "@/features/licensing/format";
+import { getLicenseOverview, requestPlan, withdrawPlanRequest } from "@/features/licensing/api";
+import { licensingTranslations, type LicensingCopy } from "@/shared/config/translations/licensing";
+import type { LicenseEvent, LicenseOverview, Plan, TenantLicense } from "@/entities/licensing";
 
-type License = {
-  id: number;
-  name: string;
-  type: string;
-  status: string;
-  seats: number;
-  usedSeats: number;
-  price: number;
-  billingCycle: string;
-  startDate: string;
-  expiryDate: string;
-  autoRenew: boolean;
-  features: string[];
-};
-
-type ModalType = "add" | "view" | "renew" | "cancel" | null;
+type Tab = "overview" | "plans" | "history";
+const CARD = "rounded-2xl border border-gray-100 bg-white";
+const IN_FORCE = new Set(["active", "expiring"]);
+const CURRENT = new Set(["active", "expiring", "scheduled", "suspended"]);
 
 export function LicenseManagement() {
-  
   const { lang } = useLangStore();
+  const tx = licensingTranslations[lang];
+  const t = tx.tenant;
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [notifPanelOpen, setNotifPanelOpen] = useState(false);
+  const [tab, setTab] = useState<Tab>("overview");
+  const [data, setData] = useState<LicenseOverview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<"forbidden" | "failed" | null>(null);
+  const [requesting, setRequesting] = useState<Plan | null>(null);
+  const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 
-  const [licenses, setLicenses] = useState<License[]>(initialLicenses);
-  const [modalType, setModalType] = useState<ModalType>(null);
-  const [currentLicense, setCurrentLicense] = useState<License | null>(null);
-  const [selectedPlan, setSelectedPlan] = useState<any>(null);
-  const [activeTab, setActiveTab] = useState<"active" | "history" | "usage">("active");
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      setData(await getLicenseOverview());
+      setLoadError(null);
+    } catch (error) {
+      setLoadError(getApiErrorStatus(error) === 403 ? "forbidden" : "failed");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  const [formData, setFormData] = useState({
-    planId: "",
-    seats: 25,
-    billingCycle: "monthly" as "monthly" | "annual",
-  });
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const t = {
-    pageTitle: lang === "tr" ? "Lisans Yönetimi" : lang === "de" ? "Lizenzverwaltung" : "License Management",
-    pageSubtitle:
-      lang === "tr"
-        ? "Aboneliklerinizi yönetin, lisansları yenileyin ve kullanımı takip edin"
-        : lang === "de"
-        ? "Verwalten Sie Abonnements, erneuern Sie Lizenzen und verfolgen Sie die Nutzung"
-        : "Manage subscriptions, renew licenses, and track usage",
-    stats: {
-      active: lang === "tr" ? "Aktif Lisanslar" : lang === "de" ? "Aktive Lizenzen" : "Active Licenses",
-      seats: lang === "tr" ? "Toplam Koltuk" : lang === "de" ? "Gesamtsitze" : "Total Seats",
-      expiring: lang === "tr" ? "Yakında Sona Eriyor" : lang === "de" ? "Läuft bald ab" : "Expiring Soon",
-      spend: lang === "tr" ? "Aylık Harcama" : lang === "de" ? "Monatliche Ausgaben" : "Monthly Spend",
-      used: lang === "tr" ? "kullanımda" : lang === "de" ? "verwendet" : "used",
-      within30: lang === "tr" ? "30 gün içinde" : lang === "de" ? "in 30 Tagen" : "within 30 days",
-    },
-    actions: {
-      addLicense: lang === "tr" ? "Lisans Ekle" : lang === "de" ? "Lizenz hinzufügen" : "Add License",
-      exportInvoices: lang === "tr" ? "Faturaları Dışa Aktar" : lang === "de" ? "Rechnungen exportieren" : "Export Invoices",
-      viewDetails: lang === "tr" ? "Detayları Gör" : lang === "de" ? "Details anzeigen" : "View Details",
-      renew: lang === "tr" ? "Yenile" : lang === "de" ? "Erneuern" : "Renew",
-      cancel: lang === "tr" ? "İptal Et" : lang === "de" ? "Abbrechen" : "Cancel",
-      download: lang === "tr" ? "İndir" : lang === "de" ? "Herunterladen" : "Download",
-    },
-    tabs: {
-      active: lang === "tr" ? "Aktif Lisanslar" : lang === "de" ? "Aktive Lizenzen" : "Active Licenses",
-      history: lang === "tr" ? "Geçmiş" : lang === "de" ? "Verlauf" : "History",
-      usage: lang === "tr" ? "Kullanım" : lang === "de" ? "Nutzung" : "Usage",
-    },
-    table: {
-      license: lang === "tr" ? "Lisans" : lang === "de" ? "Lizenz" : "License",
-      type: lang === "tr" ? "Tür" : lang === "de" ? "Typ" : "Type",
-      seats: lang === "tr" ? "Koltuklar" : lang === "de" ? "Sitze" : "Seats",
-      status: lang === "tr" ? "Durum" : lang === "de" ? "Status" : "Status",
-      billing: lang === "tr" ? "Faturalama" : lang === "de" ? "Abrechnung" : "Billing",
-      expiry: lang === "tr" ? "Son Kullanma" : lang === "de" ? "Ablauf" : "Expiry",
-      autoRenew: lang === "tr" ? "Otomatik Yenileme" : lang === "de" ? "Auto-Verlängerung" : "Auto-Renew",
-      actions: lang === "tr" ? "İşlemler" : lang === "de" ? "Aktionen" : "Actions",
-    },
-    history: {
-      action: lang === "tr" ? "İşlem" : lang === "de" ? "Aktion" : "Action",
-      license: lang === "tr" ? "Lisans" : lang === "de" ? "Lizenz" : "License",
-      date: lang === "tr" ? "Tarih" : lang === "de" ? "Datum" : "Date",
-      amount: lang === "tr" ? "Tutar" : lang === "de" ? "Betrag" : "Amount",
-      invoice: lang === "tr" ? "Fatura" : lang === "de" ? "Rechnung" : "Invoice",
-      status: lang === "tr" ? "Durum" : lang === "de" ? "Status" : "Status",
-      renewed: lang === "tr" ? "Yenilendi" : lang === "de" ? "Erneuert" : "Renewed",
-      purchased: lang === "tr" ? "Satın Alındı" : lang === "de" ? "Gekauft" : "Purchased",
-      upgraded: lang === "tr" ? "Yükseltildi" : lang === "de" ? "Aktualisiert" : "Upgraded",
-      refunded: lang === "tr" ? "İade Edildi" : lang === "de" ? "Zurückerstattet" : "Refunded",
-      cancelled: lang === "tr" ? "İptal Edildi" : lang === "de" ? "Abgebrochen" : "Cancelled",
-      paid: lang === "tr" ? "Ödendi" : lang === "de" ? "Bezahlt" : "Paid",
-    },
-    modal: {
-      addLicense: lang === "tr" ? "Yeni Lisans Ekle" : lang === "de" ? "Neue Lizenz hinzufügen" : "Add New License",
-      viewDetails: lang === "tr" ? "Lisans Detayları" : lang === "de" ? "Lizenzdetails" : "License Details",
-      renewLicense: lang === "tr" ? "Lisansı Yenile" : lang === "de" ? "Lizenz erneuern" : "Renew License",
-      cancelLicense: lang === "tr" ? "Lisansı İptal Et" : lang === "de" ? "Lizenz abbrechen" : "Cancel License",
-      selectPlan: lang === "tr" ? "Plan Seç" : lang === "de" ? "Plan auswählen" : "Select Plan",
-      seats: lang === "tr" ? "Koltuk Sayısı" : lang === "de" ? "Anzahl der Sitze" : "Number of Seats",
-      billingCycle: lang === "tr" ? "Faturalama Dönemi" : lang === "de" ? "Abrechnungszeitraum" : "Billing Cycle",
-      monthly: lang === "tr" ? "Aylık" : lang === "de" ? "Monatlich" : "Monthly",
-      annual: lang === "tr" ? "Yıllık" : lang === "de" ? "Jährlich" : "Annual",
-      save: lang === "tr" ? "Kaydet" : lang === "de" ? "Speichern" : "Save",
-      purchase: lang === "tr" ? "Satın Al" : lang === "de" ? "Kaufen" : "Purchase",
-      close: lang === "tr" ? "Kapat" : lang === "de" ? "Schließen" : "Close",
-      features: lang === "tr" ? "Özellikler" : lang === "de" ? "Funktionen" : "Features",
-      cancelWarning:
-        lang === "tr"
-          ? "Bu lisansı iptal etmek istediğinizden emin misiniz?"
-          : lang === "de"
-          ? "Sind Sie sicher, dass Sie diese Lizenz abbrechen möchten?"
-          : "Are you sure you want to cancel this license?",
-      cancelNote:
-        lang === "tr"
-          ? "Mevcut dönem sonuna kadar erişiminiz devam edecek."
-          : lang === "de"
-          ? "Ihr Zugang bleibt bis zum Ende der aktuellen Periode aktiv."
-          : "You'll have access until the end of the current billing period.",
-      savePerYear: lang === "tr" ? "yılda tasarruf" : lang === "de" ? "pro Jahr sparen" : "save per year",
-      total: lang === "tr" ? "Toplam" : lang === "de" ? "Gesamt" : "Total",
-    },
-    usage: {
-      title: lang === "tr" ? "Kullanım İstatistikleri" : lang === "de" ? "Nutzungsstatistiken" : "Usage Statistics",
-      testRuns: lang === "tr" ? "Test Çalıştırmaları" : lang === "de" ? "Testläufe" : "Test Runs",
-      seatUsage: lang === "tr" ? "Koltuk Kullanımı" : lang === "de" ? "Sitznutzung" : "Seat Usage",
-    },
-  };
+  const current = data?.licenses.filter((l) => CURRENT.has(l.effectiveStatus)) ?? [];
+  const past = data?.licenses.filter((l) => !CURRENT.has(l.effectiveStatus)) ?? [];
+  const inForce = current.filter((l) => IN_FORCE.has(l.effectiveStatus));
+  const pendingRequests = data?.requests.filter((r) => r.status === "pending") ?? [];
+  const nextEnd = inForce
+    .map((l) => l.endsOn)
+    .filter((d): d is string => d !== null)
+    .sort()[0];
+  const seats = data?.seats;
+  const over = seats?.enforced && seats.total !== null ? seats.used - seats.total : 0;
 
-  const handleOpenModal = (type: ModalType, license?: License, plan?: any) => {
-    setModalType(type);
-    setCurrentLicense(license || null);
-    setSelectedPlan(plan || null);
-
-    if (type === "add" && plan) {
-      setFormData({
-        planId: plan.id,
-        seats: plan.seats.default,
-        billingCycle: "monthly",
-      });
-    } else if (type === "renew" && license) {
-      setFormData({
-        planId: "",
-        seats: license.seats,
-        billingCycle: license.billingCycle as "monthly" | "annual",
-      });
+  const withdraw = async (id: string) => {
+    try {
+      await withdrawPlanRequest(id);
+      setNotice({ tone: "success", text: t.requests.withdrawn });
+      await load();
+    } catch {
+      setNotice({ tone: "error", text: tx.common.genericError });
     }
   };
 
-  const handleCloseModal = () => {
-    setModalType(null);
-    setCurrentLicense(null);
-    setSelectedPlan(null);
-  };
-
-  const handleToggleAutoRenew = (licenseId: number) => {
-    setLicenses(licenses.map((lic) => (lic.id === licenseId ? { ...lic, autoRenew: !lic.autoRenew } : lic)));
-  };
-
-  const handleCancelLicense = () => {
-    if (currentLicense) {
-      setLicenses(
-        licenses.map((lic) =>
-          lic.id === currentLicense.id ? { ...lic, status: "expired", autoRenew: false } : lic
-        )
-      );
-      handleCloseModal();
-    }
-  };
-
-  const handlePurchaseLicense = () => {
-    if (selectedPlan) {
-      const newLicense: License = {
-        id: licenses.length + 1,
-        name: selectedPlan.name,
-        type: selectedPlan.type,
-        status: "active",
-        seats: formData.seats,
-        usedSeats: 0,
-        price: formData.billingCycle === "monthly" ? selectedPlan.monthlyPrice : selectedPlan.annualPrice / 12,
-        billingCycle: formData.billingCycle,
-        startDate: new Date().toISOString().split("T")[0],
-        expiryDate: new Date(
-          formData.billingCycle === "annual"
-            ? new Date().setFullYear(new Date().getFullYear() + 1)
-            : new Date().setMonth(new Date().getMonth() + 1)
-        )
-          .toISOString()
-          .split("T")[0],
-        autoRenew: true,
-        features: selectedPlan.features,
-      };
-      setLicenses([...licenses, newLicense]);
-      handleCloseModal();
-    }
-  };
-
-  const overviewCards = [
-    {
-      label: t.stats.active,
-      value: licenseStats.activeLicenses.toString(),
-      delta: undefined,
-      deltaLabel: `${licenses.filter((l) => l.status === "active").length} active now`,
-      icon: CreditCard,
-      color: primary,
-      bg: "#EEF2FF",
-    },
+  const statCards = [
     {
       label: t.stats.seats,
-      value: `${licenseStats.usedSeats}/${licenseStats.totalSeats}`,
-      delta: undefined,
-      deltaLabel: `${((licenseStats.usedSeats / licenseStats.totalSeats) * 100).toFixed(0)}% ${t.stats.used}`,
+      value: seats?.enforced ? fill(t.stats.seatsOf, { used: seats.used, total: seats.total ?? 0 }) : String(seats?.used ?? 0),
+      deltaLabel: !seats?.enforced
+        ? t.stats.notLimited
+        : seats.available
+          ? fill(t.stats.available, { n: seats.available })
+          : t.stats.full,
       icon: Users,
+      color: over > 0 ? danger : primary,
+      bg: over > 0 ? "#FFF5F5" : "#EEF2FF",
+    },
+    {
+      label: t.stats.licenses,
+      value: inForce.filter((l) => l.plan.kind === "base").length,
+      deltaLabel: fill(t.stats.addons, { n: inForce.filter((l) => l.plan.kind === "addon").length }),
+      icon: BadgeCheck,
       color: success,
       bg: "#EBFBEE",
     },
     {
-      label: t.stats.expiring,
-      value: licenseStats.expiringWithin30Days.toString(),
-      delta: undefined,
-      deltaLabel: t.stats.within30,
-      icon: AlertTriangle,
+      label: t.stats.ends,
+      value: nextEnd ? formatDay(nextEnd, lang) : "—",
+      deltaLabel: nextEnd ? fill(t.stats.inDays, { n: daysUntil(nextEnd) }) : t.stats.noEnd,
+      icon: CalendarClock,
+      color: nextEnd && daysUntil(nextEnd) <= 30 ? warning : "#7048E8",
+      bg: nextEnd && daysUntil(nextEnd) <= 30 ? "#FFF9DB" : "#F3F0FF",
+    },
+    {
+      label: t.stats.requests,
+      value: pendingRequests.length,
+      deltaLabel: t.stats.awaiting,
+      icon: Inbox,
       color: warning,
       bg: "#FFF9DB",
     },
-    {
-      label: t.stats.spend,
-      value: `$${licenseStats.monthlySpend.toLocaleString()}`,
-      delta: undefined,
-      deltaLabel: `$${licenseStats.annualSpend.toLocaleString()}/year`,
-      icon: DollarSign,
-      color: "#7048E8",
-      bg: "#F3F0FF",
-    },
   ];
-
-  const calculateSavings = (monthlyPrice: number, annualPrice: number) => {
-    return (monthlyPrice * 12 - annualPrice).toFixed(0);
-  };
-
-  const getActionLabel = (action: string) => {
-    const labels: Record<string, string> = {
-      renewed: t.history.renewed,
-      purchased: t.history.purchased,
-      upgraded: t.history.upgraded,
-      refunded: t.history.refunded,
-      cancelled: t.history.cancelled,
-    };
-    return labels[action] || action;
-  };
 
   return (
     <div className="flex min-h-screen" style={{ backgroundColor: bg, fontFamily: "Inter, sans-serif" }}>
       <AdminSidebar collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
-
       <div className="flex-1 flex flex-col min-w-0">
-        <TopBar lang={lang} notifCount={0} onNotifClick={() => setNotifPanelOpen(!notifPanelOpen)} />
+        <TopBar lang={lang} notifCount={0} onNotifClick={() => undefined} />
 
         <main className="flex-1 p-6 overflow-auto">
-          {/* Page Header */}
-          <div className="mb-6">
-            <h1 className="text-gray-900 mb-0.5" style={{ fontSize: "1.375rem", fontFamily: "Inter, sans-serif" }}>
-              {t.pageTitle}
-            </h1>
-            <p className="text-sm text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
-              {t.pageSubtitle}
-            </p>
-          </div>
-
-          {/* Stats Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            {overviewCards.map((card, idx) => (
-              <StatCard key={idx} {...card} />
-            ))}
-          </div>
-
-          {/* Tabs */}
-          <div className="mb-6">
-            <div className="flex items-center gap-2 border-b border-gray-200">
-              {(["active", "history", "usage"] as const).map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-2.5 text-sm transition-colors relative ${
-                    activeTab === tab ? "text-gray-900" : "text-gray-500 hover:text-gray-700"
-                  } cursor-pointer`}
-                  style={{ fontFamily: "Inter, sans-serif" }}
-                >
-                  {t.tabs[tab]}
-                  {activeTab === tab && (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5" style={{ backgroundColor: primary }} />
-                  )}
-                </button>
-              ))}
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 className="text-gray-900 mb-0.5" style={{ fontSize: "1.375rem" }}>
+                {t.title}
+              </h1>
+              <p className="text-sm text-gray-500">{t.subtitle}</p>
             </div>
+            <button
+              onClick={load}
+              disabled={loading}
+              aria-label="Refresh"
+              className="px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw className={loading ? "animate-spin" : ""} style={{ width: 16, height: 16 }} />
+            </button>
           </div>
 
-          {/* Active Licenses Tab */}
-          {activeTab === "active" && (
-            <div className="space-y-6">
-              {/* Available Plans */}
-              <div className="rounded-2xl border border-gray-100 p-5" style={{ backgroundColor: "#ffffff" }}>
-                <div className="flex items-center justify-between mb-5">
-                  <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
-                    {lang === "tr" ? "Mevcut Planlar" : lang === "de" ? "Verfügbare Pläne" : "Available Plans"}
-                  </h2>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {availableLicenses.map((plan) => (
-                    <div
-                      key={plan.id}
-                      className="relative rounded-xl border border-gray-200 p-5 hover:border-blue-300 hover:shadow-md transition-all"
-                      style={{ backgroundColor: "#ffffff" }}
-                    >
-                      {plan.popular && (
-                        <div
-                          className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs text-white flex items-center gap-1"
-                          style={{ backgroundColor: warning, fontFamily: "Inter, sans-serif" }}
-                        >
-                          <Star style={{ width: "12px", height: "12px" }} />
-                          Popular
-                        </div>
-                      )}
-
-                      <div className="flex items-start justify-between mb-4">
-                        <div>
-                          <LicenseTypeBadge type={plan.type} size="md" />
-                          <h3 className="text-lg text-gray-900 mt-2 mb-1" style={{ fontFamily: "Inter, sans-serif" }}>
-                            {plan.name}
-                          </h3>
-                          <p className="text-xs text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
-                            {plan.description}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mb-4">
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-2xl text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                            ${plan.monthlyPrice}
-                          </span>
-                          <span className="text-sm text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
-                            /month
-                          </span>
-                        </div>
-                        <p className="text-xs mt-1" style={{ color: success, fontFamily: "Inter, sans-serif" }}>
-                          ${calculateSavings(plan.monthlyPrice, plan.annualPrice)} {t.modal.savePerYear}
-                        </p>
-                      </div>
-
-                      <ul className="space-y-2 mb-5">
-                        {plan.features.map((feature, idx) => (
-                          <li key={idx} className="flex items-start gap-2 text-xs text-gray-600">
-                            <Check
-                              style={{
-                                width: "14px",
-                                height: "14px",
-                                color: success,
-                                flexShrink: 0,
-                                marginTop: "2px",
-                              }}
-                            />
-                            <span style={{ fontFamily: "Inter, sans-serif" }}>{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      <button
-                        onClick={() => handleOpenModal("add", undefined, plan)}
-                        className="w-full py-2 rounded-lg text-sm text-white hover:opacity-90 transition-opacity cursor-pointer"
-                        style={{ backgroundColor: primary, fontFamily: "Inter, sans-serif" }}
-                      >
-                        {t.actions.addLicense}
-                      </button>
-                    </div>
-                  ))}
-                </div>
+          {loadError === "forbidden" ? (
+            <div className={`${CARD} p-10 text-center`}>
+              <Shield className="mx-auto mb-3 text-gray-300" style={{ width: 40, height: 40 }} />
+              <p className="text-sm text-gray-600">{t.adminOnly}</p>
+            </div>
+          ) : loadError === "failed" && !data ? (
+            <div className={`${CARD} p-6 flex items-center justify-between gap-3`}>
+              <p className="text-sm text-red-600">{t.loadError}</p>
+              <button onClick={load} className="text-sm text-red-700 underline cursor-pointer">
+                {tx.common.retry}
+              </button>
+            </div>
+          ) : !data ? (
+            <div className="flex justify-center py-20">
+              <Loader2 className="animate-spin text-gray-300" style={{ width: 32, height: 32 }} />
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                {statCards.map((card) => (
+                  <StatCard key={card.label} {...card} />
+                ))}
               </div>
 
-              {/* Current Licenses Table */}
-              <div className="rounded-2xl border border-gray-100 overflow-hidden" style={{ backgroundColor: "#ffffff" }}>
-                <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                  <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
-                    {lang === "tr"
-                      ? "Mevcut Lisanslarınız"
-                      : lang === "de"
-                      ? "Ihre aktuellen Lizenzen"
-                      : "Your Current Licenses"}
-                  </h2>
-                  <button
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
-                    style={{ fontFamily: "Inter, sans-serif" }}
-                  >
-                    <Download style={{ width: "14px", height: "14px" }} />
-                    {t.actions.exportInvoices}
+              {over > 0 && (
+                <div className="mb-6 flex gap-3 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  <AlertTriangle className="shrink-0" style={{ width: 18, height: 18 }} />
+                  {fill(t.overLimit, { n: over })}
+                </div>
+              )}
+              {notice && (
+                <div
+                  role="status"
+                  className={`mb-6 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
+                    notice.tone === "success" ? "border-green-100 bg-green-50 text-green-700" : "border-red-100 bg-red-50 text-red-600"
+                  }`}
+                >
+                  {notice.text}
+                  <button onClick={() => setNotice(null)} aria-label="Dismiss" className="cursor-pointer opacity-70 hover:opacity-100">
+                    <X style={{ width: 14, height: 14 }} />
                   </button>
                 </div>
+              )}
 
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr style={{ backgroundColor: bg }}>
-                        <th
-                          className="px-4 py-3 text-left text-xs text-gray-400"
-                          style={{ fontFamily: "Inter, sans-serif" }}
-                        >
-                          {t.table.license}
-                        </th>
-                        <th
-                          className="px-4 py-3 text-left text-xs text-gray-400"
-                          style={{ fontFamily: "Inter, sans-serif" }}
-                        >
-                          {t.table.type}
-                        </th>
-                        <th
-                          className="px-4 py-3 text-left text-xs text-gray-400"
-                          style={{ fontFamily: "Inter, sans-serif" }}
-                        >
-                          {t.table.seats}
-                        </th>
-                        <th
-                          className="px-4 py-3 text-left text-xs text-gray-400"
-                          style={{ fontFamily: "Inter, sans-serif" }}
-                        >
-                          {t.table.status}
-                        </th>
-                        <th
-                          className="px-4 py-3 text-left text-xs text-gray-400"
-                          style={{ fontFamily: "Inter, sans-serif" }}
-                        >
-                          {t.table.billing}
-                        </th>
-                        <th
-                          className="px-4 py-3 text-left text-xs text-gray-400"
-                          style={{ fontFamily: "Inter, sans-serif" }}
-                        >
-                          {t.table.expiry}
-                        </th>
-                        <th
-                          className="px-4 py-3 text-left text-xs text-gray-400"
-                          style={{ fontFamily: "Inter, sans-serif" }}
-                        >
-                          {t.table.autoRenew}
-                        </th>
-                        <th
-                          className="px-4 py-3 text-left text-xs text-gray-400"
-                          style={{ fontFamily: "Inter, sans-serif" }}
-                        >
-                          {t.table.actions}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {licenses
-                        .filter((l) => l.status !== "expired")
-                        .map((license) => {
-                          const utilizationPct = (license.usedSeats / license.seats) * 100;
-                          const daysUntilExpiry = Math.floor(
-                            (new Date(license.expiryDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
-                          );
-
-                          return (
-                            <tr key={license.id} className="border-t border-gray-50 hover:bg-gray-50 transition-colors">
-                              <td className="px-4 py-3">
-                                <div>
-                                  <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                                    {license.name}
-                                  </p>
-                                  <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
-                                    ${license.price}/{license.billingCycle === "monthly" ? "mo" : "yr"}
-                                  </p>
-                                </div>
-                              </td>
-                              <td className="px-4 py-3 whitespace-nowrap">
-                                <LicenseTypeBadge type={license.type} />
-                              </td>
-                              <td className="px-4 py-3">
-                                <div>
-                                  <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                                    {license.usedSeats}/{license.seats}
-                                  </p>
-                                  <div className="w-16 h-1.5 rounded-full mt-1" style={{ backgroundColor: "#F3F4F6" }}>
-                                    <div
-                                      className="h-1.5 rounded-full transition-all"
-                                      style={{
-                                        width: `${utilizationPct}%`,
-                                        backgroundColor:
-                                          utilizationPct >= 90 ? danger : utilizationPct >= 75 ? warning : success,
-                                      }}
-                                    />
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="px-4 py-3 whitespace-nowrap">
-                                <LicenseStatusBadge status={license.status} lang={lang} />
-                              </td>
-                              <td className="px-4 py-3">
-                                <span
-                                  className="text-sm text-gray-700 whitespace-nowrap capitalize"
-                                  style={{ fontFamily: "Inter, sans-serif" }}
-                                >
-                                  {license.billingCycle}
-                                </span>
-                              </td>
-                              <td className="px-4 py-3">
-                                <div>
-                                  <p className="text-sm text-gray-900 whitespace-nowrap" style={{ fontFamily: "Inter, sans-serif" }}>
-                                    {license.expiryDate}
-                                  </p>
-                                  <p
-                                    className="text-xs whitespace-nowrap"
-                                    style={{
-                                      color: daysUntilExpiry <= 30 ? warning : "#9CA3AF",
-                                      fontFamily: "Inter, sans-serif",
-                                    }}
-                                  >
-                                    {daysUntilExpiry} days left
-                                  </p>
-                                </div>
-                              </td>
-                              <td className="px-4 py-3">
-                                <button
-                                  onClick={() => handleToggleAutoRenew(license.id)}
-                                  className="relative w-11 h-6 rounded-full transition-colors cursor-pointer"
-                                  style={{ backgroundColor: license.autoRenew ? success : "#E5E7EB" }}
-                                >
-                                  <span
-                                    className="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform"
-                                    style={{
-                                      transform: license.autoRenew ? "translateX(20px)" : "translateX(0)",
-                                    }}
-                                  />
-                                </button>
-                              </td>
-                              <td className="px-4 py-3">
-                                <div className="flex items-center gap-1">
-                                  <button
-                                    onClick={() => handleOpenModal("view", license)}
-                                    className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-400 cursor-pointer"
-                                    title={t.actions.viewDetails}
-                                  >
-                                    <Eye style={{ width: "14px", height: "14px" }} />
-                                  </button>
-                                  <button
-                                    onClick={() => handleOpenModal("renew", license)}
-                                    className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-400 cursor-pointer"
-                                    title={t.actions.renew}
-                                  >
-                                    <RefreshCw style={{ width: "14px", height: "14px" }} />
-                                  </button>
-                                  <button
-                                    onClick={() => handleOpenModal("cancel", license)}
-                                    className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-red-50 transition-colors text-gray-400 hover:text-red-600 cursor-pointer"
-                                    title={t.actions.cancel}
-                                  >
-                                    <XCircle style={{ width: "14px", height: "14px" }} />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* History Tab */}
-          {activeTab === "history" && (
-            <div className="rounded-2xl border border-gray-100 overflow-hidden" style={{ backgroundColor: "#ffffff" }}>
-              <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
-                  {lang === "tr" ? "İşlem Geçmişi" : lang === "de" ? "Transaktionsverlauf" : "Transaction History"}
-                </h2>
+              <div className="mb-6 flex items-center gap-2 border-b border-gray-200">
+                {(["overview", "plans", "history"] as const).map((key) => (
+                  <button
+                    key={key}
+                    onClick={() => setTab(key)}
+                    className={`px-4 py-2.5 text-sm transition-colors relative cursor-pointer ${
+                      tab === key ? "text-gray-900" : "text-gray-500 hover:text-gray-700"
+                    }`}
+                  >
+                    {t.tabs[key]}
+                    {key === "plans" && pendingRequests.length > 0 && (
+                      <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 text-xs text-amber-800">{pendingRequests.length}</span>
+                    )}
+                    {tab === key && <div className="absolute bottom-0 left-0 right-0 h-0.5" style={{ backgroundColor: primary }} />}
+                  </button>
+                ))}
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr style={{ backgroundColor: bg }}>
-                      <th
-                        className="px-4 py-3 text-left text-xs text-gray-400"
-                        style={{ fontFamily: "Inter, sans-serif" }}
+              {tab === "overview" && (
+                <div className="space-y-6">
+                  {current.length === 0 && (
+                    <div className={`${CARD} p-10 text-center`}>
+                      <Package className="mx-auto mb-3 text-gray-300" style={{ width: 40, height: 40 }} />
+                      <h2 className="text-base text-gray-900 mb-1">{t.noLicense.title}</h2>
+                      <p className="mx-auto mb-5 max-w-md text-sm text-gray-500">{t.noLicense.body}</p>
+                      <button
+                        onClick={() => setTab("plans")}
+                        className="px-4 py-2 rounded-lg text-sm text-white cursor-pointer hover:opacity-90"
+                        style={{ backgroundColor: primary }}
                       >
-                        {t.history.action}
-                      </th>
-                      <th
-                        className="px-4 py-3 text-left text-xs text-gray-400"
-                        style={{ fontFamily: "Inter, sans-serif" }}
-                      >
-                        {t.history.license}
-                      </th>
-                      <th
-                        className="px-4 py-3 text-left text-xs text-gray-400"
-                        style={{ fontFamily: "Inter, sans-serif" }}
-                      >
-                        {t.history.date}
-                      </th>
-                      <th
-                        className="px-4 py-3 text-left text-xs text-gray-400"
-                        style={{ fontFamily: "Inter, sans-serif" }}
-                      >
-                        {t.history.amount}
-                      </th>
-                      <th
-                        className="px-4 py-3 text-left text-xs text-gray-400"
-                        style={{ fontFamily: "Inter, sans-serif" }}
-                      >
-                        {t.history.invoice}
-                      </th>
-                      <th
-                        className="px-4 py-3 text-left text-xs text-gray-400"
-                        style={{ fontFamily: "Inter, sans-serif" }}
-                      >
-                        {t.history.status}
-                      </th>
-                      <th
-                        className="px-4 py-3 text-left text-xs text-gray-400"
-                        style={{ fontFamily: "Inter, sans-serif" }}
-                      >
-                        {t.table.actions}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {licenseHistory.map((item) => (
-                      <tr key={item.id} className="border-t border-gray-50 hover:bg-gray-50 transition-colors">
-                        <td className="px-4 py-3">
-                          <span
-                            className="inline-flex items-center px-2 py-0.5 rounded-md text-xs capitalize"
-                            style={{
-                              backgroundColor:
-                                item.action === "refunded" || item.action === "cancelled"
-                                  ? "#FFF5F5"
-                                  : item.action === "upgraded"
-                                  ? "#FFF9DB"
-                                  : "#EBFBEE",
-                              color:
-                                item.action === "refunded" || item.action === "cancelled"
-                                  ? danger
-                                  : item.action === "upgraded"
-                                  ? warning
-                                  : success,
-                              fontFamily: "Inter, sans-serif",
-                            }}
-                          >
-                            {getActionLabel(item.action)}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                            {item.licenseName}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm text-gray-700 whitespace-nowrap" style={{ fontFamily: "Inter, sans-serif" }}>
-                            {item.date}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span
-                            className="text-sm whitespace-nowrap"
-                            style={{
-                              color: item.amount < 0 ? danger : "#1F2937",
-                              fontFamily: "Inter, sans-serif",
-                            }}
-                          >
-                            {item.amount < 0 ? "-" : ""}${Math.abs(item.amount).toLocaleString()}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm text-gray-700 whitespace-nowrap" style={{ fontFamily: "Inter, sans-serif" }}>
-                            {item.invoiceId}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span
-                            className="inline-flex items-center px-2 py-0.5 rounded-md text-xs capitalize"
-                            style={{
-                              backgroundColor:
-                                item.status === "paid"
-                                  ? "#EBFBEE"
-                                  : item.status === "refunded"
-                                  ? "#FFF5F5"
-                                  : "#F3F4F6",
-                              color: item.status === "paid" ? success : item.status === "refunded" ? danger : "#868E96",
-                              fontFamily: "Inter, sans-serif",
-                            }}
-                          >
-                            {item.status === "paid"
-                              ? t.history.paid
-                              : item.status === "refunded"
-                              ? t.history.refunded
-                              : t.history.cancelled}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          {item.invoiceId !== "-" && (
-                            <button
-                              className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-400 cursor-pointer"
-                              title={t.actions.download}
-                            >
-                              <Download style={{ width: "14px", height: "14px" }} />
-                            </button>
-                          )}
-                        </td>
-                      </tr>
+                        {t.noLicense.cta}
+                      </button>
+                    </div>
+                  )}
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    {current.map((l) => (
+                      <LicenseCard key={l.id} license={l} tx={tx} lang={lang} seatsUsed={data.seats.used} />
                     ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+                  </div>
+                  {past.length > 0 && (
+                    <div className={`${CARD} overflow-hidden`}>
+                      <h2 className="px-5 py-4 border-b border-gray-100 text-sm text-gray-700">{t.inactiveTitle}</h2>
+                      <div className="divide-y divide-gray-50">
+                        {past.map((l) => (
+                          <div key={l.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                            <div>
+                              <p className="text-sm text-gray-700">{l.plan.name}</p>
+                              <p className="text-xs text-gray-400">
+                                {formatDay(l.startsOn, lang)} – {l.endsOn ? formatDay(l.endsOn, lang) : tx.common.noEndDate}
+                              </p>
+                            </div>
+                            <LicenseStatusBadge status={l.effectiveStatus} label={tx.common.statuses[l.effectiveStatus]} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
-          {/* Usage Tab */}
-          {activeTab === "usage" && (
-            <div className="space-y-6">
-              {/* Test Runs Chart */}
-              <div className="rounded-2xl border border-gray-100 p-5" style={{ backgroundColor: "#ffffff" }}>
-                <h2 className="text-sm text-gray-700 mb-5" style={{ fontFamily: "Inter, sans-serif" }}>
-                  {t.usage.testRuns}
-                </h2>
-                <ResponsiveContainer width="100%" height={250}>
-                  <AreaChart data={usageData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="gradTests" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={primary} stopOpacity={0.15} />
-                        <stop offset="95%" stopColor={primary} stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
-                    <XAxis
-                      dataKey="month"
-                      tick={{ fontSize: 11, fill: "#9CA3AF", fontFamily: "Inter, sans-serif" }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      tick={{ fontSize: 11, fill: "#9CA3AF", fontFamily: "Inter, sans-serif" }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        borderRadius: "12px",
-                        border: "1px solid #E5E7EB",
-                        boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
-                        fontFamily: "Inter, sans-serif",
-                        fontSize: "12px",
-                      }}
-                      itemStyle={{ fontFamily: "Inter, sans-serif" }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="tests"
-                      stroke={primary}
-                      strokeWidth={2}
-                      fill="url(#gradTests)"
-                      dot={false}
-                      activeDot={{ r: 4, fill: primary }}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
+              {tab === "plans" && (
+                <PlansTab
+                  tx={tx}
+                  lang={lang}
+                  data={data}
+                  inForce={inForce}
+                  onRequest={setRequesting}
+                  onWithdraw={withdraw}
+                />
+              )}
 
-              {/* Seat Usage Chart */}
-              <div className="rounded-2xl border border-gray-100 p-5" style={{ backgroundColor: "#ffffff" }}>
-                <h2 className="text-sm text-gray-700 mb-5" style={{ fontFamily: "Inter, sans-serif" }}>
-                  {t.usage.seatUsage}
-                </h2>
-                <ResponsiveContainer width="100%" height={250}>
-                  <BarChart data={usageData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
-                    <XAxis
-                      dataKey="month"
-                      tick={{ fontSize: 11, fill: "#9CA3AF", fontFamily: "Inter, sans-serif" }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      tick={{ fontSize: 11, fill: "#9CA3AF", fontFamily: "Inter, sans-serif" }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        borderRadius: "12px",
-                        border: "1px solid #E5E7EB",
-                        boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
-                        fontFamily: "Inter, sans-serif",
-                        fontSize: "12px",
-                      }}
-                      itemStyle={{ fontFamily: "Inter, sans-serif" }}
-                    />
-                    <Bar dataKey="seats" fill={success} radius={[8, 8, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
+              {tab === "history" && <HistoryTab tx={tx} lang={lang} history={data.history} />}
+            </>
           )}
         </main>
 
-        {/* Footer */}
-        <footer
-          className="px-6 py-3 border-t flex items-center justify-between"
-          style={{ backgroundColor: "#ffffff", borderColor: "#E5E7EB" }}
-        >
-          <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
-            © 2026 M10 Platform · Technology Development Group
-          </p>
-          <div className="flex items-center gap-1.5 text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: success }} />
-            {lang === "tr"
-              ? "Tüm sistemler çalışıyor"
-              : lang === "de"
-              ? "Alle Systeme laufen"
-              : "All systems operational"}
-          </div>
+        <footer className="px-6 py-3 border-t border-gray-200 bg-white">
+          <p className="text-xs text-gray-400">© 2026 M10 Platform · Technology Development Group</p>
         </footer>
       </div>
 
-      {/* Modals */}
-      {modalType && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div
-            className="rounded-2xl border border-gray-100 w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
-            style={{ backgroundColor: "#ffffff" }}
-          >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h2 className="text-lg text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                {modalType === "add" && t.modal.addLicense}
-                {modalType === "view" && t.modal.viewDetails}
-                {modalType === "renew" && t.modal.renewLicense}
-                {modalType === "cancel" && t.modal.cancelLicense}
-              </h2>
-              <button
-                onClick={handleCloseModal}
-                className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-400 cursor-pointer"
-              >
-                <X style={{ width: "18px", height: "18px" }} />
-              </button>
-            </div>
+      {requesting && data && (
+        <RequestDialog
+          tx={tx}
+          plan={requesting}
+          currentUsers={data.seats.used}
+          onClose={() => setRequesting(null)}
+          onSent={async () => {
+            setRequesting(null);
+            setNotice({ tone: "success", text: t.requestModal.sent });
+            await load();
+          }}
+        />
+      )}
+    </div>
+  );
+}
 
-            {/* Modal Content */}
-            <div className="flex-1 overflow-y-auto p-6">
-              {/* Add License Modal */}
-              {modalType === "add" && selectedPlan && (
-                <div className="space-y-6">
-                  <div className="p-4 rounded-xl border border-gray-200">
-                    <div className="flex items-start justify-between mb-3">
-                      <div>
-                        <LicenseTypeBadge type={selectedPlan.type} size="md" />
-                        <h3 className="text-lg text-gray-900 mt-2" style={{ fontFamily: "Inter, sans-serif" }}>
-                          {selectedPlan.name}
-                        </h3>
-                        <p className="text-sm text-gray-500 mt-1" style={{ fontFamily: "Inter, sans-serif" }}>
-                          {selectedPlan.description}
-                        </p>
-                      </div>
-                    </div>
+function PriceLine({ tx, lang, plan }: { tx: LicensingCopy; lang: string; plan: Pick<Plan, "priceCents" | "currency" | "billingPeriod"> }) {
+  const price = formatPrice(plan.priceCents, plan.currency, lang);
+  return (
+    <p className="text-gray-900">
+      <span className="text-xl">{price ?? tx.common.customPricing}</span>
+      {price && <span className="ml-1 text-sm text-gray-500">{tx.common.per[plan.billingPeriod]}</span>}
+    </p>
+  );
+}
 
-                    <ul className="space-y-2">
-                      {selectedPlan.features.map((feature: string, idx: number) => (
-                        <li key={idx} className="flex items-start gap-2 text-sm text-gray-600">
-                          <Check
-                            style={{ width: "16px", height: "16px", color: success, flexShrink: 0, marginTop: "2px" }}
-                          />
-                          <span style={{ fontFamily: "Inter, sans-serif" }}>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+function FeatureList({ items }: { items: ReactNode[] }) {
+  return (
+    <ul className="space-y-1.5">
+      {items.map((item, i) => (
+        <li key={i} className="flex gap-2 text-sm text-gray-600">
+          <Check className="mt-0.5 shrink-0 text-green-600" style={{ width: 15, height: 15 }} />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-                  <div>
-                    <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "Inter, sans-serif" }}>
-                      {t.modal.billingCycle}
-                    </label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <button
-                        onClick={() => setFormData({ ...formData, billingCycle: "monthly" })}
-                        className={`p-4 rounded-xl border-2 transition-all ${
-                          formData.billingCycle === "monthly" ? "border-blue-500 bg-blue-50" : "border-gray-200"
-                        } cursor-pointer`}
-                      >
-                        <p className="text-sm text-gray-900 mb-1" style={{ fontFamily: "Inter, sans-serif" }}>
-                          {t.modal.monthly}
-                        </p>
-                        <p className="text-2xl text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                          ${selectedPlan.monthlyPrice}
-                        </p>
-                        <p className="text-xs text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
-                          per month
-                        </p>
-                      </button>
-                      <button
-                        onClick={() => setFormData({ ...formData, billingCycle: "annual" })}
-                        className={`p-4 rounded-xl border-2 transition-all relative ${
-                          formData.billingCycle === "annual" ? "border-blue-500 bg-blue-50" : "border-gray-200"
-                        } cursor-pointer`}
-                      >
-                        <div
-                          className="absolute -top-2 right-2 px-2 py-0.5 rounded-full text-xs text-white"
-                          style={{ backgroundColor: success, fontFamily: "Inter, sans-serif" }}
-                        >
-                          Save ${calculateSavings(selectedPlan.monthlyPrice, selectedPlan.annualPrice)}
-                        </div>
-                        <p className="text-sm text-gray-900 mb-1" style={{ fontFamily: "Inter, sans-serif" }}>
-                          {t.modal.annual}
-                        </p>
-                        <p className="text-2xl text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                          ${Math.floor(selectedPlan.annualPrice / 12)}
-                        </p>
-                        <p className="text-xs text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
-                          per month
-                        </p>
-                      </button>
-                    </div>
-                  </div>
+function LicenseCard({ license, tx, lang, seatsUsed }: { license: TenantLicense; tx: LicensingCopy; lang: string; seatsUsed: number }) {
+  const t = tx.tenant;
+  const { plan } = license;
+  const days = license.endsOn ? daysUntil(license.endsOn) : null;
+  const pct = license.seats ? Math.min(100, Math.round((seatsUsed / license.seats) * 100)) : 0;
 
-                  <div>
-                    <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "Inter, sans-serif" }}>
-                      {t.modal.seats}
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.seats}
-                      onChange={(e) => setFormData({ ...formData, seats: parseInt(e.target.value) || 1 })}
-                      min={selectedPlan.seats.min}
-                      max={selectedPlan.seats.max}
-                      className="w-full px-4 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 transition-colors"
-                      style={{ fontFamily: "Inter, sans-serif" }}
-                    />
-                    <p className="text-xs text-gray-500 mt-1" style={{ fontFamily: "Inter, sans-serif" }}>
-                      {selectedPlan.seats.min}-{selectedPlan.seats.max} seats available
-                    </p>
-                  </div>
+  return (
+    <article className={`${CARD} p-5`}>
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base text-gray-900">{plan.name}</h2>
+            <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{tx.common.kinds[plan.kind]}</span>
+          </div>
+          {plan.description && <p className="mt-1 text-sm text-gray-500">{plan.description}</p>}
+        </div>
+        <LicenseStatusBadge status={license.effectiveStatus} label={tx.common.statuses[license.effectiveStatus]} />
+      </div>
 
-                  <div className="p-4 rounded-xl" style={{ backgroundColor: bg }}>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-gray-600" style={{ fontFamily: "Inter, sans-serif" }}>
-                        {formData.seats} × ${formData.billingCycle === "monthly" ? selectedPlan.monthlyPrice : Math.floor(selectedPlan.annualPrice / 12)}
-                      </span>
-                      <span className="text-lg text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                        ${formData.seats * (formData.billingCycle === "monthly" ? selectedPlan.monthlyPrice : Math.floor(selectedPlan.annualPrice / 12))}
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
-                      Billed {formData.billingCycle === "monthly" ? "monthly" : "annually"}
-                    </p>
-                  </div>
-                </div>
-              )}
+      <PriceLine tx={tx} lang={lang} plan={plan} />
 
-              {/* View License Modal */}
-              {modalType === "view" && currentLicense && (
-                <div className="space-y-6">
-                  <div className="flex items-center gap-4">
-                    <div
-                      className="w-16 h-16 rounded-2xl flex items-center justify-center"
-                      style={{ backgroundColor: "#EEF2FF" }}
-                    >
-                      <CreditCard style={{ width: "32px", height: "32px", color: primary }} />
-                    </div>
-                    <div>
-                      <h3 className="text-lg text-gray-900 mb-1" style={{ fontFamily: "Inter, sans-serif" }}>
-                        {currentLicense.name}
-                      </h3>
-                      <LicenseTypeBadge type={currentLicense.type} size="md" />
-                    </div>
-                  </div>
+      <div className="my-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+        <span className="flex items-center gap-1.5">
+          <CalendarClock style={{ width: 13, height: 13 }} />
+          {license.effectiveStatus === "scheduled"
+            ? fill(t.card.startsIn, { date: formatDay(license.startsOn, lang) })
+            : `${fill(t.card.from, { date: formatDay(license.startsOn, lang) })} ${
+                license.endsOn ? fill(t.card.until, { date: formatDay(license.endsOn, lang) }) : `· ${tx.common.noEndDate}`
+              }`}
+        </span>
+        {days !== null && days >= 0 && license.effectiveStatus !== "scheduled" && (
+          <span className={`flex items-center gap-1.5 ${days <= 30 ? "text-amber-600" : ""}`}>
+            <Clock style={{ width: 13, height: 13 }} />
+            {fill(t.card.daysLeft, { n: days })}
+          </span>
+        )}
+      </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
-                        {t.table.status}
-                      </p>
-                      <LicenseStatusBadge status={currentLicense.status} lang={lang} />
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
-                        {t.table.billing}
-                      </p>
-                      <p className="text-sm text-gray-900 capitalize" style={{ fontFamily: "Inter, sans-serif" }}>
-                        ${currentLicense.price}/{currentLicense.billingCycle === "monthly" ? "mo" : "yr"}
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
-                        {t.table.seats}
-                      </p>
-                      <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                        {currentLicense.usedSeats}/{currentLicense.seats}
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
-                        {t.table.autoRenew}
-                      </p>
-                      <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                        {currentLicense.autoRenew
-                          ? lang === "tr"
-                            ? "Açık"
-                            : lang === "de"
-                            ? "An"
-                            : "Enabled"
-                          : lang === "tr"
-                          ? "Kapalı"
-                          : lang === "de"
-                          ? "Aus"
-                          : "Disabled"}
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
-                        Start Date
-                      </p>
-                      <p className="text-sm text-gray-900 flex items-center gap-2" style={{ fontFamily: "Inter, sans-serif" }}>
-                        <Calendar style={{ width: "14px", height: "14px" }} />
-                        {currentLicense.startDate}
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
-                        {t.table.expiry}
-                      </p>
-                      <p className="text-sm text-gray-900 flex items-center gap-2" style={{ fontFamily: "Inter, sans-serif" }}>
-                        <Calendar style={{ width: "14px", height: "14px" }} />
-                        {currentLicense.expiryDate}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-gray-400 mb-3" style={{ fontFamily: "Inter, sans-serif" }}>
-                      {t.modal.features}
-                    </p>
-                    <ul className="space-y-2">
-                      {currentLicense.features.map((feature, idx) => (
-                        <li key={idx} className="flex items-start gap-2 text-sm text-gray-600">
-                          <Check
-                            style={{ width: "16px", height: "16px", color: success, flexShrink: 0, marginTop: "2px" }}
-                          />
-                          <span style={{ fontFamily: "Inter, sans-serif" }}>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              )}
-
-              {/* Cancel License Modal */}
-              {modalType === "cancel" && currentLicense && (
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 p-4 rounded-xl" style={{ backgroundColor: "#FFF5F5" }}>
-                    <AlertTriangle style={{ width: "24px", height: "24px", color: danger }} />
-                    <div>
-                      <p className="text-sm text-gray-900 mb-1" style={{ fontFamily: "Inter, sans-serif" }}>
-                        {t.modal.cancelWarning}
-                      </p>
-                      <p className="text-xs text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
-                        {t.modal.cancelNote}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-xl border border-gray-200">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div
-                        className="w-12 h-12 rounded-xl flex items-center justify-center"
-                        style={{ backgroundColor: "#EEF2FF" }}
-                      >
-                        <CreditCard style={{ width: "24px", height: "24px", color: primary }} />
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                          {currentLicense.name}
-                        </p>
-                        <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
-                          ${currentLicense.price}/{currentLicense.billingCycle === "monthly" ? "mo" : "yr"}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-xs text-gray-500 space-y-1" style={{ fontFamily: "Inter, sans-serif" }}>
-                      <p>• Access until {currentLicense.expiryDate}</p>
-                      <p>• {currentLicense.usedSeats} active users will lose access</p>
-                      <p>• No refund for remaining period</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Renew License Modal */}
-              {modalType === "renew" && currentLicense && (
-                <div className="space-y-4">
-                  <div className="p-4 rounded-xl" style={{ backgroundColor: "#EBFBEE" }}>
-                    <p className="text-sm text-gray-900 mb-1" style={{ fontFamily: "Inter, sans-serif" }}>
-                      Renew {currentLicense.name}
-                    </p>
-                    <p className="text-xs text-gray-600" style={{ fontFamily: "Inter, sans-serif" }}>
-                      Your license will be extended for another{" "}
-                      {formData.billingCycle === "monthly" ? "month" : "year"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "Inter, sans-serif" }}>
-                      {t.modal.billingCycle}
-                    </label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <button
-                        onClick={() => setFormData({ ...formData, billingCycle: "monthly" })}
-                        className={`p-3 rounded-lg border-2 transition-all ${
-                          formData.billingCycle === "monthly" ? "border-blue-500 bg-blue-50" : "border-gray-200"
-                        } cursor-pointer`}
-                      >
-                        <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                          {t.modal.monthly}
-                        </p>
-                      </button>
-                      <button
-                        onClick={() => setFormData({ ...formData, billingCycle: "annual" })}
-                        className={`p-3 rounded-lg border-2 transition-all ${
-                          formData.billingCycle === "annual" ? "border-blue-500 bg-blue-50" : "border-gray-200"
-                        } cursor-pointer`}
-                      >
-                        <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                          {t.modal.annual}
-                        </p>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-xl" style={{ backgroundColor: bg }}>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600" style={{ fontFamily: "Inter, sans-serif" }}>
-                        {t.modal.total}
-                      </span>
-                      <span className="text-lg text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
-                        ${currentLicense.price * (formData.billingCycle === "annual" ? 12 : 1)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Modal Footer */}
-            <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-100">
-              <button
-                onClick={handleCloseModal}
-                className="px-4 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
-                style={{ fontFamily: "Inter, sans-serif" }}
-              >
-                {modalType === "view" ? t.modal.close : t.actions.cancel}
-              </button>
-
-              {modalType === "cancel" ? (
-                <button
-                  onClick={handleCancelLicense}
-                  className="px-4 py-2 rounded-lg text-sm text-white flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer"
-                  style={{ backgroundColor: danger, fontFamily: "Inter, sans-serif" }}
-                >
-                  <XCircle style={{ width: "14px", height: "14px" }} />
-                  {t.actions.cancel}
-                </button>
-              ) : modalType === "add" ? (
-                <button
-                  onClick={handlePurchaseLicense}
-                  className="px-4 py-2 rounded-lg text-sm text-white flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer"
-                  style={{ backgroundColor: primary, fontFamily: "Inter, sans-serif" }}
-                >
-                  <Check style={{ width: "14px", height: "14px" }} />
-                  {t.modal.purchase}
-                </button>
-              ) : modalType === "renew" ? (
-                <button
-                  onClick={handleCloseModal}
-                  className="px-4 py-2 rounded-lg text-sm text-white flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer"
-                  style={{ backgroundColor: primary, fontFamily: "Inter, sans-serif" }}
-                >
-                  <RefreshCw style={{ width: "14px", height: "14px" }} />
-                  {t.actions.renew}
-                </button>
-              ) : null}
-            </div>
+      {plan.kind === "base" && license.seats !== null && (
+        <div className="mb-4">
+          <div className="mb-1.5 flex justify-between text-xs text-gray-500">
+            <span>{t.stats.seats}</span>
+            <span className={seatsUsed > license.seats ? "text-red-600" : ""}>
+              {fill(t.stats.seatsOf, { used: seatsUsed, total: license.seats })}
+            </span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-gray-100">
+            <div
+              className="h-full rounded-full"
+              style={{ width: `${pct}%`, backgroundColor: pct >= 100 ? danger : pct >= 80 ? warning : success }}
+            />
           </div>
         </div>
       )}
+
+      <FeatureList
+        items={[
+          plan.monthlyTestRuns ? fill(tx.common.testRuns, { n: plan.monthlyTestRuns.toLocaleString(localeOf(lang)) }) : tx.common.unlimitedRuns,
+          ...plan.features,
+        ]}
+      />
+    </article>
+  );
+}
+
+function PlansTab({
+  tx,
+  lang,
+  data,
+  inForce,
+  onRequest,
+  onWithdraw,
+}: {
+  tx: LicensingCopy;
+  lang: string;
+  data: LicenseOverview;
+  inForce: TenantLicense[];
+  onRequest: (plan: Plan) => void;
+  onWithdraw: (id: string) => void;
+}) {
+  const t = tx.tenant;
+  const currentPlanIds = new Set(inForce.map((l) => l.planId));
+  const pendingPlanIds = new Set(data.requests.filter((r) => r.status === "pending").map((r) => r.planId));
+  const dateTime = useMemo(() => new Intl.DateTimeFormat(localeOf(lang), { dateStyle: "medium" }), [lang]);
+
+  return (
+    <div className="space-y-6">
+      <p className="text-sm text-gray-500">{t.plans.intro}</p>
+      {data.plans.length === 0 ? (
+        <div className={`${CARD} p-10 text-center text-sm text-gray-400`}>{t.plans.empty}</div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {data.plans.map((plan) => {
+            const isCurrent = currentPlanIds.has(plan.id);
+            const isPending = pendingPlanIds.has(plan.id);
+            return (
+              <article
+                key={plan.id}
+                className={`${CARD} flex flex-col p-5 ${plan.isPopular ? "ring-2 ring-blue-200" : ""}`}
+              >
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <h3 className="text-base text-gray-900">{plan.name}</h3>
+                  <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{tx.common.kinds[plan.kind]}</span>
+                  {plan.isPopular && (
+                    <span className="flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-xs text-blue-700">
+                      <Star style={{ width: 11, height: 11 }} />
+                      {tx.common.popular}
+                    </span>
+                  )}
+                </div>
+                <PriceLine tx={tx} lang={lang} plan={plan} />
+                {plan.description && <p className="mt-2 text-sm text-gray-500">{plan.description}</p>}
+                <div className="my-4">
+                  <FeatureList
+                    items={[
+                      ...(plan.kind === "base"
+                        ? [plan.maxSeats ? fill(tx.common.upToSeats, { n: plan.maxSeats }) : fill(tx.common.seats, { n: tx.common.unlimited })]
+                        : []),
+                      plan.monthlyTestRuns
+                        ? fill(tx.common.testRuns, { n: plan.monthlyTestRuns.toLocaleString(localeOf(lang)) })
+                        : tx.common.unlimitedRuns,
+                      ...plan.features,
+                    ]}
+                  />
+                </div>
+                <div className="mt-auto flex flex-wrap items-center gap-2">
+                  {isCurrent && (
+                    <span className="rounded-md bg-green-50 px-2 py-1 text-xs text-green-700">{t.plans.current}</span>
+                  )}
+                  {isPending ? (
+                    <span className="rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-700">{t.plans.pending}</span>
+                  ) : (
+                    <button
+                      onClick={() => onRequest(plan)}
+                      className="ml-auto flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-white cursor-pointer hover:opacity-90"
+                      style={{ backgroundColor: primary }}
+                    >
+                      <Send style={{ width: 14, height: 14 }} />
+                      {isCurrent ? t.plans.requestChange : t.plans.request}
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      <div className={`${CARD} overflow-hidden`}>
+        <h2 className="px-5 py-4 border-b border-gray-100 text-sm text-gray-700">{t.requests.title}</h2>
+        {data.requests.length === 0 ? (
+          <p className="px-5 py-8 text-center text-sm text-gray-400">{t.requests.empty}</p>
+        ) : (
+          <div className="divide-y divide-gray-50">
+            {data.requests.map((r) => (
+              <div key={r.id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm text-gray-900">{r.planName}</span>
+                    <LicenseStatusBadge status={r.status} label={tx.common.requestStatuses[r.status]} />
+                  </div>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    {dateTime.format(new Date(r.createdAt))}
+                    {r.seats !== null && ` · ${fill(t.requests.seats, { n: r.seats })}`}
+                    {r.requestedBy && ` · ${r.requestedBy.name}`}
+                  </p>
+                  {r.message && <p className="mt-1 text-xs text-gray-600">“{r.message}”</p>}
+                  {r.responseNote && <p className="mt-1 text-xs text-gray-600">{fill(t.requests.response, { note: r.responseNote })}</p>}
+                </div>
+                {r.status === "pending" && (
+                  <button
+                    onClick={() => onWithdraw(r.id)}
+                    className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-600 hover:bg-gray-50 cursor-pointer"
+                  >
+                    {t.requests.withdraw}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function eventDetail(tx: LicensingCopy, lang: string, event: LicenseEvent): string | null {
+  const d = event.detail as Record<string, string | number | null | undefined>;
+  const day = (v: unknown) => (typeof v === "string" ? formatDay(v, lang) : tx.common.noEndDate);
+  switch (event.action) {
+    case "assigned":
+      return [
+        d.seats ? fill(tx.common.seats, { n: d.seats }) : null,
+        `${day(d.startsOn)} – ${d.endsOn ? day(d.endsOn) : tx.common.noEndDate}`,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+    case "seats_changed":
+      return fill(tx.tenant.history.seatsChange, { from: d.from ?? "—", to: d.to ?? "—" });
+    case "renewed":
+    case "end_date_changed":
+    case "start_date_changed":
+      return fill(tx.tenant.history.dateChange, { from: day(d.from), to: day(d.to) });
+    case "requested":
+      return [d.seats ? fill(tx.common.seats, { n: d.seats }) : null, d.message ? `“${d.message}”` : null].filter(Boolean).join(" · ") || null;
+    case "request_approved":
+    case "request_declined":
+      return d.note ? `“${d.note}”` : null;
+    default:
+      return null;
+  }
+}
+
+function HistoryTab({ tx, lang, history }: { tx: LicensingCopy; lang: string; history: LicenseEvent[] }) {
+  const t = tx.tenant.history;
+  const dateTime = useMemo(() => new Intl.DateTimeFormat(localeOf(lang), { dateStyle: "medium", timeStyle: "short" }), [lang]);
+  return (
+    <div className={`${CARD} overflow-hidden`}>
+      <h2 className="flex items-center gap-2 px-5 py-4 border-b border-gray-100 text-sm text-gray-700">
+        <History style={{ width: 15, height: 15 }} />
+        {t.title}
+      </h2>
+      {history.length === 0 ? (
+        <p className="px-5 py-10 text-center text-sm text-gray-400">{t.empty}</p>
+      ) : (
+        <ol className="divide-y divide-gray-50">
+          {history.map((event) => {
+            const detail = eventDetail(tx, lang, event);
+            return (
+              <li key={event.id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm text-gray-900">
+                    {tx.common.actions[event.action] ?? event.action}
+                    <span className="text-gray-400"> · {event.planName}</span>
+                  </p>
+                  {detail && <p className="mt-0.5 text-xs text-gray-500">{detail}</p>}
+                </div>
+                <div className="text-right text-xs text-gray-400">
+                  <p>{dateTime.format(new Date(event.createdAt))}</p>
+                  <p>{event.actorKind === "owner" ? t.byOwner : event.actorName}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+function RequestDialog({
+  tx,
+  plan,
+  currentUsers,
+  onClose,
+  onSent,
+}: {
+  tx: LicensingCopy;
+  plan: Plan;
+  currentUsers: number;
+  onClose: () => void;
+  onSent: () => void;
+}) {
+  const t = tx.tenant.requestModal;
+  const [seats, setSeats] = useState(String(Math.max(plan.defaultSeats ?? 1, Math.min(currentUsers, plan.maxSeats ?? currentUsers))));
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await requestPlan({ planId: plan.id, seats: plan.kind === "base" ? Number(seats) || null : null, message: message.trim() });
+      onSent();
+    } catch (err) {
+      const status = getApiErrorStatus(err);
+      setError(status === 409 ? t.duplicate : tx.common.genericError);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <form
+        role="dialog"
+        aria-modal="true"
+        aria-label={fill(t.title, { plan: plan.name })}
+        onSubmit={submit}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-2xl bg-white overflow-hidden"
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <h2 className="text-lg text-gray-900">{fill(t.title, { plan: plan.name })}</h2>
+          <button type="button" onClick={onClose} aria-label={tx.common.close} className="text-gray-400 hover:text-gray-600 cursor-pointer">
+            <X style={{ width: 18, height: 18 }} />
+          </button>
+        </div>
+        <div className="space-y-4 p-6">
+          {plan.kind === "base" && (
+            <div>
+              <label htmlFor="request-seats" className="block text-xs text-gray-500 mb-1.5">
+                {t.seats}
+              </label>
+              <input
+                id="request-seats"
+                type="number"
+                min={1}
+                max={plan.maxSeats ?? undefined}
+                value={seats}
+                onChange={(e) => setSeats(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">
+                {fill(t.currentUsers, { n: currentUsers })}
+                {plan.maxSeats ? ` ${fill(t.seatsHint, { n: plan.maxSeats })}` : ""}
+              </p>
+            </div>
+          )}
+          <div>
+            <label htmlFor="request-message" className="block text-xs text-gray-500 mb-1.5">
+              {t.message}
+            </label>
+            <textarea
+              id="request-message"
+              rows={3}
+              maxLength={1000}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder={t.messagePlaceholder}
+              className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 resize-none"
+            />
+          </div>
+          {error && (
+            <p role="alert" className="text-sm text-red-600">
+              {error}
+            </p>
+          )}
+        </div>
+        <div className="flex justify-end gap-2 px-6 py-4 border-t border-gray-100">
+          <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 cursor-pointer">
+            {tx.common.cancel}
+          </button>
+          <button
+            type="submit"
+            disabled={busy}
+            className="px-4 py-2 rounded-lg text-sm text-white flex items-center gap-2 cursor-pointer disabled:opacity-60"
+            style={{ backgroundColor: primary }}
+          >
+            {busy ? <Loader2 className="animate-spin" style={{ width: 14, height: 14 }} /> : <Send style={{ width: 14, height: 14 }} />}
+            {t.send}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

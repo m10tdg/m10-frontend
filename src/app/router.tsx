@@ -24,6 +24,8 @@ import { OwnerLayout } from "@/pages/owner/OwnerLayout";
 import { OwnerOverviewPage } from "@/pages/owner/OwnerOverview";
 import { OwnerOwnersPage } from "@/pages/owner/OwnerOwners";
 import { OwnerTenantsPage } from "@/pages/owner/OwnerTenants";
+import { OwnerPlansPage } from "@/pages/owner/OwnerPlans";
+import { OwnerLicensesPage } from "@/pages/owner/OwnerLicenses";
 import { OwnerMessagesPage } from "@/pages/owner/OwnerMessages";
 import { ContactPage } from "@/pages/contact/ContactPage";
 import { BlogPage, BlogPostPage } from "@/pages/blog/BlogPages";
@@ -104,6 +106,8 @@ export const router = createBrowserRouter([
             children: [
               { path: "/owner", element: <OwnerOverviewPage /> },
               { path: "/owner/tenants", element: <OwnerTenantsPage /> },
+              { path: "/owner/plans", element: <OwnerPlansPage /> },
+              { path: "/owner/licenses", element: <OwnerLicensesPage /> },
               { path: "/owner/owners", element: <OwnerOwnersPage /> },
               { path: "/owner/messages", element: <OwnerMessagesPage /> },
               { path: "/owner/blogs", element: <OwnerBlogsPage /> },

@@ -1,12 +1,5 @@
 import type { Lang } from "@/shared/stores/types";
 
-export interface PricingPlan {
-  name: string;
-  description: string;
-  features: string[];
-  popular?: boolean;
-}
-
 export interface MarketingCopy {
   features: {
     eyebrow: string;
@@ -21,10 +14,17 @@ export interface MarketingCopy {
     popular: string;
     customPricing: string;
     contactSales: string;
-    plans: PricingPlan[];
+    perMonth: string;
+    perYear: string;
+    upToSeats: string;
+    unlimitedSeats: string;
+    testRuns: string;
+    unlimitedRuns: string;
+    loadError: string;
+    retry: string;
+    empty: string;
     addonsTitle: string;
     addonsSubtitle: string;
-    addons: PricingPlan[];
     ctaTitle: string;
     ctaDescription: string;
     seeFeatures: string;
@@ -44,81 +44,21 @@ export const marketingTranslations = {
       eyebrow: "Pricing",
       title: "Plans that grow with your team",
       subtitle:
-        "Choose the plan that fits how your team tests today. Every plan is tailored to your team size, so contact us for a quote.",
+        "Choose the plan that fits how your team tests today. Contact us and we'll set up your workspace on it.",
       popular: "Most popular",
       customPricing: "Custom pricing",
       contactSales: "Contact sales",
-      plans: [
-        {
-          name: "Developer",
-          description: "Essential tools for individual developers.",
-          features: [
-            "1,000 test runs per month",
-            "API access",
-            "Basic integrations",
-            "Community support",
-          ],
-        },
-        {
-          name: "QA Team",
-          description: "For growing QA teams working together.",
-          features: [
-            "5,000 test runs per month",
-            "Team collaboration tools",
-            "Integrations library",
-            "Basic analytics",
-            "Email support",
-          ],
-        },
-        {
-          name: "Enterprise Pro",
-          description: "Complete platform access for large organizations.",
-          features: [
-            "Unlimited test execution",
-            "Advanced analytics and reporting",
-            "Custom integrations",
-            "SSO and SAML authentication",
-            "Priority 24/7 support",
-            "Dedicated account manager",
-            "SLA guarantee",
-          ],
-          popular: true,
-        },
-      ],
+      perMonth: "/ month",
+      perYear: "/ year",
+      upToSeats: "Up to {n} users",
+      unlimitedSeats: "Unlimited users",
+      testRuns: "{n} test runs per month",
+      unlimitedRuns: "Unlimited test runs",
+      loadError: "Plans could not be loaded right now.",
+      retry: "Try again",
+      empty: "Our plans are being updated. Contact us and we'll find the right one for your team.",
       addonsTitle: "Add-ons",
       addonsSubtitle: "Extend any plan with specialized testing capabilities.",
-      addons: [
-        {
-          name: "Performance Testing",
-          description: "Advanced performance and load testing.",
-          features: [
-            "Load testing up to 10K users",
-            "Stress testing",
-            "Performance metrics and reports",
-            "Real-time monitoring",
-          ],
-        },
-        {
-          name: "Visual Testing",
-          description: "Automated visual regression testing.",
-          features: [
-            "Visual regression testing",
-            "Screenshot comparison",
-            "Cross-browser testing",
-            "UI component testing",
-          ],
-        },
-        {
-          name: "Mobile Testing",
-          description: "Comprehensive mobile app testing.",
-          features: [
-            "iOS and Android testing",
-            "Real device cloud",
-            "App performance testing",
-            "Mobile-specific analytics",
-          ],
-        },
-      ],
       ctaTitle: "Not sure which plan is right?",
       ctaDescription:
         "Tell us about your team and what you need to test, and we'll put together a plan and quote for you.",
@@ -137,81 +77,21 @@ export const marketingTranslations = {
       eyebrow: "Fiyatlandırma",
       title: "Ekibinizle birlikte büyüyen planlar",
       subtitle:
-        "Ekibinizin bugünkü test ihtiyaçlarına uygun planı seçin. Her plan ekip büyüklüğünüze göre şekillenir; teklif için bizimle iletişime geçin.",
+        "Ekibinizin bugünkü test ihtiyaçlarına uygun planı seçin. Bizimle iletişime geçin, çalışma alanınızı bu planla kuralım.",
       popular: "En popüler",
       customPricing: "Size özel fiyat",
       contactSales: "Satış ekibiyle görüşün",
-      plans: [
-        {
-          name: "Geliştirici",
-          description: "Bireysel geliştiriciler için temel araçlar.",
-          features: [
-            "Ayda 1.000 test çalıştırması",
-            "API erişimi",
-            "Temel entegrasyonlar",
-            "Topluluk desteği",
-          ],
-        },
-        {
-          name: "QA Ekibi",
-          description: "Birlikte çalışan, büyüyen QA ekipleri için.",
-          features: [
-            "Ayda 5.000 test çalıştırması",
-            "Ekip çalışma araçları",
-            "Entegrasyon kütüphanesi",
-            "Temel analizler",
-            "E-posta desteği",
-          ],
-        },
-        {
-          name: "Enterprise Pro",
-          description: "Büyük kurumlar için platformun tamamına erişim.",
-          features: [
-            "Sınırsız test çalıştırma",
-            "Gelişmiş analiz ve raporlama",
-            "Özel entegrasyonlar",
-            "SSO ve SAML kimlik doğrulama",
-            "Öncelikli 7/24 destek",
-            "Özel müşteri temsilcisi",
-            "SLA garantisi",
-          ],
-          popular: true,
-        },
-      ],
+      perMonth: "/ ay",
+      perYear: "/ yıl",
+      upToSeats: "En fazla {n} kullanıcı",
+      unlimitedSeats: "Sınırsız kullanıcı",
+      testRuns: "Ayda {n} test çalıştırması",
+      unlimitedRuns: "Sınırsız test çalıştırma",
+      loadError: "Planlar şu anda yüklenemedi.",
+      retry: "Tekrar dene",
+      empty: "Planlarımız güncelleniyor. Bizimle iletişime geçin, ekibinize uygun olanı birlikte bulalım.",
       addonsTitle: "Ek paketler",
       addonsSubtitle: "Her planı uzmanlaşmış test yetenekleriyle genişletin.",
-      addons: [
-        {
-          name: "Performans Testi",
-          description: "Gelişmiş performans ve yük testleri.",
-          features: [
-            "10 bin kullanıcıya kadar yük testi",
-            "Stres testi",
-            "Performans metrikleri ve raporları",
-            "Gerçek zamanlı izleme",
-          ],
-        },
-        {
-          name: "Görsel Test",
-          description: "Otomatik görsel regresyon testleri.",
-          features: [
-            "Görsel regresyon testi",
-            "Ekran görüntüsü karşılaştırma",
-            "Tarayıcılar arası test",
-            "Arayüz bileşeni testi",
-          ],
-        },
-        {
-          name: "Mobil Test",
-          description: "Kapsamlı mobil uygulama testleri.",
-          features: [
-            "iOS ve Android testleri",
-            "Gerçek cihaz bulutu",
-            "Uygulama performans testi",
-            "Mobile özgü analizler",
-          ],
-        },
-      ],
       ctaTitle: "Hangi planın uygun olduğundan emin değil misiniz?",
       ctaDescription:
         "Ekibinizi ve neleri test etmeniz gerektiğini anlatın; size uygun bir plan ve teklif hazırlayalım.",
@@ -230,81 +110,21 @@ export const marketingTranslations = {
       eyebrow: "Preise",
       title: "Pläne, die mit Ihrem Team wachsen",
       subtitle:
-        "Wählen Sie den Plan, der zu Ihrem Team passt. Jeder Plan wird an Ihre Teamgröße angepasst – kontaktieren Sie uns für ein Angebot.",
+        "Wählen Sie den Plan, der zu Ihrem Team passt. Kontaktieren Sie uns – wir richten Ihren Workspace damit ein.",
       popular: "Am beliebtesten",
       customPricing: "Individueller Preis",
       contactSales: "Vertrieb kontaktieren",
-      plans: [
-        {
-          name: "Developer",
-          description: "Grundlegende Tools für einzelne Entwickler.",
-          features: [
-            "1.000 Testläufe pro Monat",
-            "API-Zugriff",
-            "Basis-Integrationen",
-            "Community-Support",
-          ],
-        },
-        {
-          name: "QA Team",
-          description: "Für wachsende QA-Teams, die zusammenarbeiten.",
-          features: [
-            "5.000 Testläufe pro Monat",
-            "Tools für die Teamarbeit",
-            "Integrationsbibliothek",
-            "Basis-Analysen",
-            "E-Mail-Support",
-          ],
-        },
-        {
-          name: "Enterprise Pro",
-          description: "Vollständiger Plattformzugang für große Organisationen.",
-          features: [
-            "Unbegrenzte Testausführung",
-            "Erweiterte Analysen und Berichte",
-            "Individuelle Integrationen",
-            "SSO- und SAML-Authentifizierung",
-            "Priorisierter 24/7-Support",
-            "Persönlicher Account Manager",
-            "SLA-Garantie",
-          ],
-          popular: true,
-        },
-      ],
+      perMonth: "/ Monat",
+      perYear: "/ Jahr",
+      upToSeats: "Bis zu {n} Benutzer",
+      unlimitedSeats: "Unbegrenzte Benutzer",
+      testRuns: "{n} Testläufe pro Monat",
+      unlimitedRuns: "Unbegrenzte Testläufe",
+      loadError: "Die Pläne konnten gerade nicht geladen werden.",
+      retry: "Erneut versuchen",
+      empty: "Unsere Pläne werden gerade aktualisiert. Kontaktieren Sie uns – wir finden den passenden für Ihr Team.",
       addonsTitle: "Add-ons",
       addonsSubtitle: "Erweitern Sie jeden Plan um spezialisierte Testfunktionen.",
-      addons: [
-        {
-          name: "Performance-Tests",
-          description: "Erweiterte Performance- und Lasttests.",
-          features: [
-            "Lasttests mit bis zu 10.000 Benutzern",
-            "Stresstests",
-            "Performance-Metriken und Berichte",
-            "Echtzeit-Monitoring",
-          ],
-        },
-        {
-          name: "Visuelle Tests",
-          description: "Automatisierte visuelle Regressionstests.",
-          features: [
-            "Visuelle Regressionstests",
-            "Screenshot-Vergleich",
-            "Browserübergreifende Tests",
-            "Tests von UI-Komponenten",
-          ],
-        },
-        {
-          name: "Mobile Tests",
-          description: "Umfassende Tests für mobile Apps.",
-          features: [
-            "Tests für iOS und Android",
-            "Cloud mit echten Geräten",
-            "App-Performance-Tests",
-            "Mobile-spezifische Analysen",
-          ],
-        },
-      ],
       ctaTitle: "Nicht sicher, welcher Plan passt?",
       ctaDescription:
         "Erzählen Sie uns von Ihrem Team und Ihren Testanforderungen – wir stellen Ihnen einen passenden Plan und ein Angebot zusammen.",

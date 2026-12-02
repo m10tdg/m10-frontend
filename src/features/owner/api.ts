@@ -4,6 +4,7 @@ import { getApiErrorStatus } from "@/shared/lib/apiError";
 import { useOwnerStore } from "@/shared/stores/owner-store";
 import type { ContactMessage } from "@/entities/contact";
 import type { BlogPost, BlogPostPayload, BlogStatus } from "@/entities/blog";
+import type { LicenseInput, LicenseRequest, OwnerLicense, OwnerPlan, PlanInput } from "@/entities/licensing";
 import type {
   CreateOwnerPayload,
   CreateTenantPayload,
@@ -139,5 +140,75 @@ export function setBlogPublished(id: string, published: boolean): Promise<BlogPo
       { headers: ownerHeaders() },
     );
     return response.data.post;
+  });
+}
+
+// ── Licensing: plans, tenant licenses, plan requests ──
+
+export function listPlans(): Promise<OwnerPlan[]> {
+  return withOwnerSession(async () => {
+    const response = await authServiceApi.get<{ items: OwnerPlan[] }>("/owner/plans", { headers: ownerHeaders() });
+    return response.data.items;
+  });
+}
+
+export function savePlan(input: Partial<PlanInput> & { archived?: boolean }, id?: string): Promise<OwnerPlan> {
+  return withOwnerSession(async () => {
+    const response = id
+      ? await authServiceApi.patch<{ plan: OwnerPlan }>(`/owner/plans/${id}`, input, { headers: ownerHeaders() })
+      : await authServiceApi.post<{ plan: OwnerPlan }>("/owner/plans", input, { headers: ownerHeaders() });
+    return response.data.plan;
+  });
+}
+
+export function deletePlan(id: string): Promise<void> {
+  return withOwnerSession(async () => {
+    await authServiceApi.delete(`/owner/plans/${id}`, { headers: ownerHeaders() });
+  });
+}
+
+export function listLicenses(): Promise<OwnerLicense[]> {
+  return withOwnerSession(async () => {
+    const response = await authServiceApi.get<{ items: OwnerLicense[] }>("/owner/licenses", { headers: ownerHeaders() });
+    return response.data.items;
+  });
+}
+
+export function assignLicense(input: LicenseInput & { tenantId: string; planId: string }): Promise<OwnerLicense> {
+  return withOwnerSession(async () => {
+    const response = await authServiceApi.post<{ license: OwnerLicense }>("/owner/licenses", input, {
+      headers: ownerHeaders(),
+    });
+    return response.data.license;
+  });
+}
+
+export function updateLicense(id: string, input: LicenseInput): Promise<OwnerLicense> {
+  return withOwnerSession(async () => {
+    const response = await authServiceApi.patch<{ license: OwnerLicense }>(`/owner/licenses/${id}`, input, {
+      headers: ownerHeaders(),
+    });
+    return response.data.license;
+  });
+}
+
+export function listLicenseRequests(): Promise<LicenseRequest[]> {
+  return withOwnerSession(async () => {
+    const response = await authServiceApi.get<{ items: LicenseRequest[] }>("/owner/license-requests", {
+      headers: ownerHeaders(),
+    });
+    return response.data.items;
+  });
+}
+
+export function approveLicenseRequest(id: string, input: LicenseInput & { note?: string }): Promise<void> {
+  return withOwnerSession(async () => {
+    await authServiceApi.post(`/owner/license-requests/${id}/approve`, input, { headers: ownerHeaders() });
+  });
+}
+
+export function declineLicenseRequest(id: string, note: string): Promise<void> {
+  return withOwnerSession(async () => {
+    await authServiceApi.post(`/owner/license-requests/${id}/decline`, { note }, { headers: ownerHeaders() });
   });
 }

@@ -20,6 +20,8 @@ const en = {
     owners: "Owners",
     messages: "Messages",
     blogs: "Blog",
+    plans: "Plans",
+    licenses: "Licenses",
     signOut: "Sign Out",
   },
   overview: {
@@ -132,6 +134,8 @@ export const ownerTranslations: Record<Lang, OwnerTranslations> = {
       owners: "Sahipler",
       messages: "Mesajlar",
       blogs: "Blog",
+      plans: "Planlar",
+      licenses: "Lisanslar",
       signOut: "Çıkış Yap",
     },
     overview: {
@@ -239,6 +243,8 @@ export const ownerTranslations: Record<Lang, OwnerTranslations> = {
       owners: "Owner",
       messages: "Nachrichten",
       blogs: "Blog",
+      plans: "Pläne",
+      licenses: "Lizenzen",
       signOut: "Abmelden",
     },
     overview: {
