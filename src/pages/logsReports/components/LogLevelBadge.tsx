@@ -1,43 +1,22 @@
 import React from "react";
-import { AlertCircle, AlertTriangle, Info, Bug } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import type { LogLevel } from "@/entities/browseEmAll";
 
 interface LogLevelBadgeProps {
-  level: string;
+  level: LogLevel;
+  label: string;
   size?: "sm" | "md";
 }
 
-const levelConfig: Record<
-  string,
-  { bg: string; text: string; border: string; icon: React.ElementType }
-> = {
-  error: {
-    bg: "#FFF5F5",
-    text: "#FA5252",
-    border: "#FFE3E3",
-    icon: AlertCircle,
-  },
-  warning: {
-    bg: "#FFF9DB",
-    text: "#F59F00",
-    border: "#FFE8A3",
-    icon: AlertTriangle,
-  },
-  info: {
-    bg: "#EEF2FF",
-    text: "#4263EB",
-    border: "#DBE4FF",
-    icon: Info,
-  },
-  debug: {
-    bg: "#F8F9FA",
-    text: "#868E96",
-    border: "#E9ECEF",
-    icon: Bug,
-  },
+const LEVEL_COLORS: Record<LogLevel, { bg: string; text: string; border: string; icon: React.ElementType }> = {
+  error: { bg: "#FFF5F5", text: "#FA5252", border: "#FFE3E3", icon: AlertCircle },
+  warning: { bg: "#FFF9DB", text: "#F59F00", border: "#FFE8A3", icon: AlertTriangle },
+  info: { bg: "#EEF2FF", text: "#4263EB", border: "#DBE4FF", icon: Info },
+  success: { bg: "#EBFBEE", text: "#2F9E44", border: "#D3F9D8", icon: CheckCircle2 },
 };
 
-export function LogLevelBadge({ level, size = "sm" }: LogLevelBadgeProps) {
-  const config = levelConfig[level] || levelConfig.info;
+export function LogLevelBadge({ level, label, size = "sm" }: LogLevelBadgeProps) {
+  const config = LEVEL_COLORS[level] ?? LEVEL_COLORS.info;
   const Icon = config.icon;
   const padding = size === "sm" ? "px-2 py-0.5" : "px-3 py-1";
   const fontSize = size === "sm" ? "text-xs" : "text-sm";
@@ -45,7 +24,7 @@ export function LogLevelBadge({ level, size = "sm" }: LogLevelBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 ${padding} rounded-md border ${fontSize} uppercase`}
+      className={`inline-flex items-center gap-1 ${padding} rounded-md border ${fontSize} uppercase whitespace-nowrap`}
       style={{
         backgroundColor: config.bg,
         color: config.text,
@@ -56,7 +35,7 @@ export function LogLevelBadge({ level, size = "sm" }: LogLevelBadgeProps) {
       }}
     >
       <Icon style={{ width: iconSize, height: iconSize }} />
-      {level}
+      {label}
     </span>
   );
 }
