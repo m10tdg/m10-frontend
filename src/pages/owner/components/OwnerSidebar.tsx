@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { BookOpen, Building2, LayoutDashboard, Mail, Users } from "lucide-react";
+import { BadgeCheck, BookOpen, Building2, LayoutDashboard, Mail, Package, Users } from "lucide-react";
 
 import type { OwnerTranslations } from "@/shared/config/translations/owner";
 
@@ -11,6 +11,8 @@ export function OwnerSidebar({ tx }: OwnerSidebarProps) {
   const items = [
     { to: "/owner", label: tx.overview, icon: LayoutDashboard, end: true },
     { to: "/owner/tenants", label: tx.tenants, icon: Building2, end: false },
+    { to: "/owner/plans", label: tx.plans, icon: Package, end: false },
+    { to: "/owner/licenses", label: tx.licenses, icon: BadgeCheck, end: false },
     { to: "/owner/owners", label: tx.owners, icon: Users, end: false },
     { to: "/owner/messages", label: tx.messages, icon: Mail, end: false },
     { to: "/owner/blogs", label: tx.blogs, icon: BookOpen, end: false },

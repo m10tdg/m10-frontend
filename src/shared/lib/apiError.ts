@@ -17,3 +17,12 @@ export function getApiErrorMessage(
 export function getApiErrorStatus(error: unknown): number | undefined {
   return isAxiosError(error) ? error.response?.status : undefined;
 }
+
+/** Stable error code some endpoints add next to the message (e.g. "SEAT_LIMIT"). */
+export function getApiErrorCode(error: unknown): string | undefined {
+  if (isAxiosError<{ code?: unknown }>(error)) {
+    const code = error.response?.data?.code;
+    if (typeof code === "string") return code;
+  }
+  return undefined;
+}

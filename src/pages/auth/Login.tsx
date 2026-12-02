@@ -66,7 +66,14 @@ export function LoginPage() {
       setSuccessMsg(tx.success);
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      setErrorMsg(getApiErrorStatus(error) === 401 ? tx.errors.invalidCredentials : tx.errors.requestFailed);
+      const status = getApiErrorStatus(error);
+      setErrorMsg(
+        status === 401
+          ? tx.errors.invalidCredentials
+          : status === 403
+            ? tx.errors.deactivated
+            : tx.errors.requestFailed,
+      );
     } finally {
       setLoading(false);
     }
