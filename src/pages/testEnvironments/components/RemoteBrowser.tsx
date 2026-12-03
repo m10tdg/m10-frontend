@@ -9,6 +9,7 @@ type Remote = ReturnType<typeof useRemoteSession>;
 
 const SYNCABLE = new Set(["mouse", "wheel", "key", "text", "navigate", "back", "forward", "reload"]);
 const MOVE_INTERVAL_MS = 40;
+const WHEEL_INTERVAL_MS = 50;
 const BUTTONS = ["left", "middle", "right"] as const;
 
 export function RemoteBrowser({ remote, readOnly = false, sync = false, label, toolbarExtra, maxHeight = "72vh", highlight = false }: {
@@ -50,19 +51,45 @@ export function RemoteBrowser({ remote, readOnly = false, sync = false, label, t
   };
 
   // Wheel needs a non-passive listener so the outer page does not scroll.
+  // Trackpads/wheels fire 60–120 events/s; deltas are accumulated and flushed every
+  // WHEEL_INTERVAL_MS so the remote browser is not flooded with tiny scroll steps.
+  const emitRef = useRef(emit);
+  emitRef.current = emit;
+  const pointRef = useRef(point);
+  pointRef.current = point;
   useEffect(() => {
     const el = screenRef.current;
     if (!el || readOnly) return;
+    let pending: { x: number; y: number; dx: number; dy: number } | null = null;
+    let timer: number | null = null;
+    const flush = () => {
+      timer = null;
+      if (!pending) return;
+      const w = pending;
+      pending = null;
+      if (w.dx || w.dy) emitRef.current({ t: "wheel", ...w, dx: Math.round(w.dx), dy: Math.round(w.dy) });
+    };
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const p = point(e.clientX, e.clientY);
+      const p = pointRef.current(e.clientX, e.clientY);
       if (!p) return;
       const scale = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 400 : 1;
-      emit({ t: "wheel", ...p, dx: e.deltaX * scale, dy: e.deltaY * scale });
+      if (pending) {
+        pending.x = p.x;
+        pending.y = p.y;
+        pending.dx += e.deltaX * scale;
+        pending.dy += e.deltaY * scale;
+      } else {
+        pending = { ...p, dx: e.deltaX * scale, dy: e.deltaY * scale };
+      }
+      if (timer === null) timer = window.setTimeout(flush, WHEEL_INTERVAL_MS);
     };
     el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      if (timer !== null) window.clearTimeout(timer);
+    };
+  }, [readOnly]);
 
   const onMouse = (a: "down" | "up" | "move") => (e: React.MouseEvent) => {
     if (readOnly) return;
