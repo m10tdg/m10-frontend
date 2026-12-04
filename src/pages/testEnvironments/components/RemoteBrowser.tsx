@@ -11,6 +11,20 @@ const SYNCABLE = new Set(["mouse", "wheel", "key", "text", "navigate", "back", "
 const MOVE_INTERVAL_MS = 40;
 const WHEEL_INTERVAL_MS = 50;
 const BUTTONS = ["left", "middle", "right"] as const;
+const MODIFIERS = new Set(["Control", "Alt", "Shift", "Meta"]);
+
+/**
+ * True when the key press produced a character through AltGr or Option rather than
+ * a shortcut: e.g. AltGr+Q → "@" (Turkish/German), Option+Q → "@" (Turkish macOS).
+ * Ctrl+Alt+T or Alt+F keep their plain letter and stay shortcuts.
+ */
+function isComposedChar(e: React.KeyboardEvent): boolean {
+  if ([...e.key].length !== 1 || e.metaKey) return false;
+  if (e.getModifierState("AltGraph")) return true;
+  if (!e.altKey) return false;
+  const base = /^Key([A-Z])$/.exec(e.code)?.[1].toLowerCase() ?? /^Digit(\d)$/.exec(e.code)?.[1];
+  return base === undefined || e.key.toLowerCase() !== base;
+}
 
 export function RemoteBrowser({ remote, readOnly = false, sync = false, label, toolbarExtra, maxHeight = "72vh", highlight = false }: {
   remote: Remote;
@@ -31,7 +45,10 @@ export function RemoteBrowser({ remote, readOnly = false, sync = false, label, t
   const [address, setAddress] = useState("");
   const [editing, setEditing] = useState(false);
   const [focused, setFocused] = useState(false);
-
+  /** Modifier keys forwarded as pressed down to the remote browser. */
+  const heldModifiers = useRef(new Set<string>());
+  /** Physical keys whose character was sent as text, so their keyup is skipped. */
+  const textKeys = useRef(new Set<string>());
 
   const emit = (msg: Record<string, unknown> & { t: string }) => {
     if (readOnly) return;
@@ -116,7 +133,34 @@ export function RemoteBrowser({ remote, readOnly = false, sync = false, label, t
     if (a === "down" && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "v") return;
     if (e.key === "Dead" || e.key === "Unidentified" || e.key === "Process") return;
     e.preventDefault();
+    if (e.key === "AltGraph") return;
+
+    // A character typed with AltGr (Windows/Linux) or Option (macOS), e.g. "@" on a
+    // Turkish or German keyboard. Windows reports AltGr as Ctrl+Alt, so forwarding it
+    // key by key makes the remote page see a Ctrl+Alt shortcut and type nothing.
+    // Release any forwarded modifiers and insert the character as text instead.
+    if (a === "down" && isComposedChar(e)) {
+      for (const key of heldModifiers.current) emit({ t: "key", a: "up", key });
+      heldModifiers.current.clear();
+      textKeys.current.add(e.code);
+      emit({ t: "text", text: e.key });
+      return;
+    }
+    if (a === "up" && textKeys.current.delete(e.code)) return;
+
+    if (MODIFIERS.has(e.key)) {
+      if (a === "down") heldModifiers.current.add(e.key);
+      // Already released above (or never pressed down remotely).
+      else if (!heldModifiers.current.delete(e.key)) return;
+    }
     emit({ t: "key", a, key: e.key });
+  };
+
+  // Do not leave modifiers stuck down remotely when focus leaves the screen.
+  const releaseModifiers = () => {
+    for (const key of heldModifiers.current) emit({ t: "key", a: "up", key });
+    heldModifiers.current.clear();
+    textKeys.current.clear();
   };
 
   const navigate = () => {
@@ -227,7 +271,10 @@ export function RemoteBrowser({ remote, readOnly = false, sync = false, label, t
             }
           }}
           onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onBlur={() => {
+            setFocused(false);
+            releaseModifiers();
+          }}
         >
           {frame && (
             <img
