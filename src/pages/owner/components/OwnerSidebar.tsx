@@ -19,7 +19,7 @@ export function OwnerSidebar({ tx }: OwnerSidebarProps) {
   ];
 
   return (
-    <aside className="bg-white border-b border-gray-200 lg:border-b-0 lg:border-r lg:w-60 lg:shrink-0 lg:min-h-[calc(100vh-4rem)]">
+    <aside className="bg-surface-1 border-b border-line lg:border-b-0 lg:border-r lg:w-60 lg:shrink-0 lg:min-h-[calc(100vh-4rem)]">
       <nav className="flex lg:flex-col gap-1 p-3 overflow-x-auto">
         {items.map(({ to, label, icon: Icon, end }) => (
           <NavLink
@@ -27,10 +27,10 @@ export function OwnerSidebar({ tx }: OwnerSidebarProps) {
             to={to}
             end={end}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm whitespace-nowrap transition-colors ${
+              `flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-[14px] whitespace-nowrap transition-colors ${
                 isActive
-                  ? "bg-blue-50 text-blue-700"
-                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                  ? "bg-accent-soft text-ink-1 font-medium [&>svg]:text-accent-ink"
+                  : "text-ink-3 hover:bg-surface-2 hover:text-ink-1"
               }`
             }
           >

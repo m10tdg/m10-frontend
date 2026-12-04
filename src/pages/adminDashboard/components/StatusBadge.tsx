@@ -19,7 +19,7 @@ export function StatusBadge({ status, lang }: { status: string; lang: Lang }) {
   return (
     <span
       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs"
-      style={{ backgroundColor: s.bg, color: s.color, fontFamily: "Inter, sans-serif" }}
+      style={{ backgroundColor: s.bg, color: s.color, fontFamily: "var(--font-sans)" }}
     >
       <span
         className="w-1.5 h-1.5 rounded-full shrink-0"

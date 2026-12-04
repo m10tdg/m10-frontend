@@ -194,7 +194,7 @@ export function SystemSettings() {
     }
 
   return (
-    <div className="flex min-h-screen" style={{ backgroundColor: bg, fontFamily: "Inter, sans-serif" }}>
+    <div className="flex min-h-screen" style={{ backgroundColor: bg, fontFamily: "var(--font-sans)" }}>
       <AdminSidebar collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -203,10 +203,10 @@ export function SystemSettings() {
         <main className="flex-1 p-6 overflow-auto">
           {/* Page Header */}
           <div className="mb-6">
-            <h1 className="text-gray-900 mb-0.5" style={{ fontSize: "1.375rem", fontFamily: "Inter, sans-serif" }}>
+            <h1 className="text-gray-900 mb-0.5" style={{ fontSize: "1.375rem", fontFamily: "var(--font-sans)" }}>
               {t.pageTitle}
             </h1>
-            <p className="text-sm text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
+            <p className="text-sm text-gray-500" style={{ fontFamily: "var(--font-sans)" }}>
               {t.pageSubtitle}
             </p>
           </div>
@@ -216,7 +216,7 @@ export function SystemSettings() {
             <div className="xl:col-span-1">
               <div className="rounded-2xl border border-gray-100 overflow-hidden sticky top-6" style={{ backgroundColor: "#ffffff" }}>
                 <div className="p-4 border-b border-gray-100">
-                  <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
+                  <h2 className="text-sm text-gray-700" style={{ fontFamily: "var(--font-sans)" }}>
                     {lang === "tr" ? "Ayar Kategorileri" : lang === "de" ? "Einstellungskategorien" : "Settings Categories"}
                   </h2>
                 </div>
@@ -234,7 +234,7 @@ export function SystemSettings() {
                         } cursor-pointer`}
                         style={{
                           backgroundColor: activeSection === section.id ? primary : "transparent",
-                          fontFamily: "Inter, sans-serif",
+                          fontFamily: "var(--font-sans)",
                         }}
                       >
                         <Icon style={{ width: "16px", height: "16px" }} />
@@ -256,7 +256,7 @@ export function SystemSettings() {
                 >
                   <div className="flex items-center gap-2">
                     <AlertTriangle style={{ width: "18px", height: "18px", color: warning }} />
-                    <p className="text-sm" style={{ color: warning, fontFamily: "Inter, sans-serif" }}>
+                    <p className="text-sm" style={{ color: warning, fontFamily: "var(--font-sans)" }}>
                       {lang === "tr" ? "Kaydedilmemiş değişiklikler var" : lang === "de" ? "Nicht gespeicherte Änderungen" : "You have unsaved changes"}
                     </p>
                   </div>
@@ -264,14 +264,14 @@ export function SystemSettings() {
                     <button
                       onClick={handleResetSettings}
                       className="px-4 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
-                      style={{ fontFamily: "Inter, sans-serif" }}
+                      style={{ fontFamily: "var(--font-sans)" }}
                     >
                       {t.actions.cancel}
                     </button>
                     <button
                       onClick={handleSaveSettings}
                       className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-white cursor-pointer"
-                      style={{ backgroundColor: primary, fontFamily: "Inter, sans-serif" }}
+                      style={{ backgroundColor: primary, fontFamily: "var(--font-sans)" }}
                     >
                       <Save style={{ width: "16px", height: "16px" }} />
                       {t.actions.save}
@@ -284,14 +284,14 @@ export function SystemSettings() {
               {activeSection === "general" && (
                 <div className="rounded-2xl border border-gray-100 overflow-hidden" style={{ backgroundColor: "#ffffff" }}>
                   <div className="px-5 py-4 border-b border-gray-100">
-                    <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
+                    <h2 className="text-sm text-gray-700" style={{ fontFamily: "var(--font-sans)" }}>
                       {t.sections.general}
                     </h2>
                   </div>
                   <div className="p-5 space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "var(--font-sans)" }}>
                           {t.general.platformName}
                         </label>
                         <input
@@ -305,12 +305,12 @@ export function SystemSettings() {
                             setHasChanges(true);
                           }}
                           className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 transition-colors"
-                          style={{ fontFamily: "Inter, sans-serif" }}
+                          style={{ fontFamily: "var(--font-sans)" }}
                         />
                       </div>
 
                       <div>
-                        <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "var(--font-sans)" }}>
                           {t.general.tagline}
                         </label>
                         <input
@@ -324,14 +324,14 @@ export function SystemSettings() {
                             setHasChanges(true);
                           }}
                           className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 transition-colors"
-                          style={{ fontFamily: "Inter, sans-serif" }}
+                          style={{ fontFamily: "var(--font-sans)" }}
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "var(--font-sans)" }}>
                           {t.general.timezone}
                         </label>
                         <select
@@ -344,7 +344,7 @@ export function SystemSettings() {
                             setHasChanges(true);
                           }}
                           className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 transition-colors"
-                          style={{ fontFamily: "Inter, sans-serif" }}
+                          style={{ fontFamily: "var(--font-sans)" }}
                         >
                           {timezones.map((tz) => (
                             <option key={tz} value={tz}>
@@ -355,7 +355,7 @@ export function SystemSettings() {
                       </div>
 
                       <div>
-                        <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "var(--font-sans)" }}>
                           {t.general.language}
                         </label>
                         <select
@@ -368,7 +368,7 @@ export function SystemSettings() {
                             setHasChanges(true);
                           }}
                           className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 transition-colors"
-                          style={{ fontFamily: "Inter, sans-serif" }}
+                          style={{ fontFamily: "var(--font-sans)" }}
                         >
                           {languages.map((l) => (
                             <option key={l.code} value={l.code}>
@@ -382,10 +382,10 @@ export function SystemSettings() {
                     <div className="pt-4 border-t border-gray-100">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <p className="text-sm text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.general.maintenance}
                           </p>
-                          <p className="text-xs text-gray-500 mt-0.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <p className="text-xs text-gray-500 mt-0.5" style={{ fontFamily: "var(--font-sans)" }}>
                             {lang === "tr"
                               ? "Platformu bakım moduna alın"
                               : lang === "de"
@@ -423,14 +423,14 @@ export function SystemSettings() {
                   {/* Password Policy */}
                   <div className="rounded-2xl border border-gray-100 overflow-hidden" style={{ backgroundColor: "#ffffff" }}>
                     <div className="px-5 py-4 border-b border-gray-100">
-                      <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
+                      <h2 className="text-sm text-gray-700" style={{ fontFamily: "var(--font-sans)" }}>
                         {t.security.passwordPolicy}
                       </h2>
                     </div>
                     <div className="p-5 space-y-4">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.security.minLength}
                           </label>
                           <input
@@ -444,12 +444,12 @@ export function SystemSettings() {
                               setHasChanges(true);
                             }}
                             className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 transition-colors"
-                            style={{ fontFamily: "Inter, sans-serif" }}
+                            style={{ fontFamily: "var(--font-sans)" }}
                           />
                         </div>
 
                         <div>
-                          <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.security.expiryDays}
                           </label>
                           <input
@@ -463,7 +463,7 @@ export function SystemSettings() {
                               setHasChanges(true);
                             }}
                             className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 transition-colors"
-                            style={{ fontFamily: "Inter, sans-serif" }}
+                            style={{ fontFamily: "var(--font-sans)" }}
                           />
                         </div>
                       </div>
@@ -476,7 +476,7 @@ export function SystemSettings() {
                           { key: "passwordRequireSpecialChars", label: t.security.requireSpecial },
                         ].map((item) => (
                           <div key={item.key} className="flex items-center justify-between py-2">
-                            <span className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
+                            <span className="text-sm text-gray-700" style={{ fontFamily: "var(--font-sans)" }}>
                               {item.label}
                             </span>
                             <button
@@ -515,14 +515,14 @@ export function SystemSettings() {
                   {/* Session & Access */}
                   <div className="rounded-2xl border border-gray-100 overflow-hidden" style={{ backgroundColor: "#ffffff" }}>
                     <div className="px-5 py-4 border-b border-gray-100">
-                      <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
+                      <h2 className="text-sm text-gray-700" style={{ fontFamily: "var(--font-sans)" }}>
                         {lang === "tr" ? "Oturum & Erişim" : lang === "de" ? "Sitzung & Zugriff" : "Session & Access"}
                       </h2>
                     </div>
                     <div className="p-5 space-y-4">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.security.sessionTimeout}
                           </label>
                           <input
@@ -536,12 +536,12 @@ export function SystemSettings() {
                               setHasChanges(true);
                             }}
                             className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 transition-colors"
-                            style={{ fontFamily: "Inter, sans-serif" }}
+                            style={{ fontFamily: "var(--font-sans)" }}
                           />
                         </div>
 
                         <div>
-                          <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <label className="block text-sm text-gray-700 mb-2" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.security.maxAttempts}
                           </label>
                           <input
@@ -555,17 +555,17 @@ export function SystemSettings() {
                               setHasChanges(true);
                             }}
                             className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 transition-colors"
-                            style={{ fontFamily: "Inter, sans-serif" }}
+                            style={{ fontFamily: "var(--font-sans)" }}
                           />
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between py-2 border-t border-gray-100">
                         <div>
-                          <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <p className="text-sm text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.security.force2FA}
                           </p>
-                          <p className="text-xs text-gray-500 mt-0.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <p className="text-xs text-gray-500 mt-0.5" style={{ fontFamily: "var(--font-sans)" }}>
                             {lang === "tr"
                               ? "Tüm kullanıcılar için iki faktörlü doğrulama zorunlu"
                               : lang === "de"
@@ -603,17 +603,17 @@ export function SystemSettings() {
                   {/* API Configuration */}
                   <div className="rounded-2xl border border-gray-100 overflow-hidden" style={{ backgroundColor: "#ffffff" }}>
                     <div className="px-5 py-4 border-b border-gray-100">
-                      <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
+                      <h2 className="text-sm text-gray-700" style={{ fontFamily: "var(--font-sans)" }}>
                         {t.api.title}
                       </h2>
                     </div>
                     <div className="p-5 space-y-4">
                       <div className="flex items-center justify-between py-2">
                         <div>
-                          <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <p className="text-sm text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.api.enabled}
                           </p>
-                          <p className="text-xs text-gray-500 mt-0.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <p className="text-xs text-gray-500 mt-0.5" style={{ fontFamily: "var(--font-sans)" }}>
                             {lang === "tr"
                               ? "API erişimini etkinleştir veya devre dışı bırak"
                               : lang === "de"
@@ -642,12 +642,12 @@ export function SystemSettings() {
                       </div>
 
                       <div className="pt-4 border-t border-gray-100">
-                        <p className="text-sm text-gray-700 mb-3" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <p className="text-sm text-gray-700 mb-3" style={{ fontFamily: "var(--font-sans)" }}>
                           {t.api.rateLimit}
                         </p>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                           <div>
-                            <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                            <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "var(--font-sans)" }}>
                               {t.api.perMinute}
                             </label>
                             <input
@@ -661,12 +661,12 @@ export function SystemSettings() {
                                 setHasChanges(true);
                               }}
                               className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 transition-colors"
-                              style={{ fontFamily: "Inter, sans-serif" }}
+                              style={{ fontFamily: "var(--font-sans)" }}
                             />
                           </div>
 
                           <div>
-                            <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                            <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "var(--font-sans)" }}>
                               {t.api.perHour}
                             </label>
                             <input
@@ -680,12 +680,12 @@ export function SystemSettings() {
                                 setHasChanges(true);
                               }}
                               className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 transition-colors"
-                              style={{ fontFamily: "Inter, sans-serif" }}
+                              style={{ fontFamily: "var(--font-sans)" }}
                             />
                           </div>
 
                           <div>
-                            <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                            <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "var(--font-sans)" }}>
                               {t.api.perDay}
                             </label>
                             <input
@@ -699,7 +699,7 @@ export function SystemSettings() {
                                 setHasChanges(true);
                               }}
                               className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-blue-500 transition-colors"
-                              style={{ fontFamily: "Inter, sans-serif" }}
+                              style={{ fontFamily: "var(--font-sans)" }}
                             />
                           </div>
                         </div>
@@ -710,13 +710,13 @@ export function SystemSettings() {
                   {/* API Keys */}
                   <div className="rounded-2xl border border-gray-100 overflow-hidden" style={{ backgroundColor: "#ffffff" }}>
                     <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                      <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
+                      <h2 className="text-sm text-gray-700" style={{ fontFamily: "var(--font-sans)" }}>
                         {t.api.keys}
                       </h2>
                       <button
                         onClick={() => handleOpenModal("addApiKey")}
                         className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-white cursor-pointer"
-                        style={{ backgroundColor: primary, fontFamily: "Inter, sans-serif" }}
+                        style={{ backgroundColor: primary, fontFamily: "var(--font-sans)" }}
                       >
                         <Plus style={{ width: "14px", height: "14px" }} />
                         {t.api.addKey}
@@ -729,7 +729,7 @@ export function SystemSettings() {
                           <div className="flex items-start justify-between gap-4">
                             <div className="flex-1">
                               <div className="flex items-center gap-3 mb-2">
-                                <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                                <p className="text-sm text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
                                   {apiKey.name}
                                 </p>
                                 <span
@@ -737,7 +737,7 @@ export function SystemSettings() {
                                   style={{
                                     backgroundColor: apiKey.status === "active" ? "#EBFBEE" : "#F3F4F6",
                                     color: apiKey.status === "active" ? success : "#868E96",
-                                    fontFamily: "Inter, sans-serif",
+                                    fontFamily: "var(--font-sans)",
                                   }}
                                 >
                                   {apiKey.status}
@@ -746,7 +746,7 @@ export function SystemSettings() {
                               <div className="flex items-center gap-2 mb-2">
                                 <code
                                   className="text-xs px-2 py-1 rounded"
-                                  style={{ backgroundColor: "#F3F4F6", fontFamily: "monospace" }}
+                                  style={{ backgroundColor: "#F3F4F6", fontFamily: "var(--font-mono)" }}
                                 >
                                   {apiKey.key}
                                 </code>
@@ -762,8 +762,8 @@ export function SystemSettings() {
                                 </button>
                               </div>
                               <div className="flex items-center gap-4 text-xs text-gray-500">
-                                <span style={{ fontFamily: "Inter, sans-serif" }}>Created: {apiKey.created}</span>
-                                <span style={{ fontFamily: "Inter, sans-serif" }}>Last used: {apiKey.lastUsed}</span>
+                                <span style={{ fontFamily: "var(--font-sans)" }}>Created: {apiKey.created}</span>
+                                <span style={{ fontFamily: "var(--font-sans)" }}>Last used: {apiKey.lastUsed}</span>
                               </div>
                             </div>
 
@@ -797,10 +797,10 @@ export function SystemSettings() {
                         <CheckCircle2 style={{ width: "32px", height: "32px", color: success }} />
                       </div>
                       <div>
-                        <h2 className="text-lg text-gray-900 mb-1" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <h2 className="text-lg text-gray-900 mb-1" style={{ fontFamily: "var(--font-sans)" }}>
                           {t.health.healthy}
                         </h2>
-                        <p className="text-sm text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <p className="text-sm text-gray-500" style={{ fontFamily: "var(--font-sans)" }}>
                           Uptime: {systemHealth.uptime}
                         </p>
                       </div>
@@ -810,11 +810,11 @@ export function SystemSettings() {
                       <div className="p-4 rounded-xl" style={{ backgroundColor: bg }}>
                         <div className="flex items-center gap-2 mb-2">
                           <Cpu style={{ width: "16px", height: "16px", color: primary }} />
-                          <span className="text-xs text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <span className="text-xs text-gray-500" style={{ fontFamily: "var(--font-sans)" }}>
                             CPU
                           </span>
                         </div>
-                        <p className="text-xl text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <p className="text-xl text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
                           {systemHealth.resources.cpu}%
                         </p>
                       </div>
@@ -822,11 +822,11 @@ export function SystemSettings() {
                       <div className="p-4 rounded-xl" style={{ backgroundColor: bg }}>
                         <div className="flex items-center gap-2 mb-2">
                           <MemoryStick style={{ width: "16px", height: "16px", color: success }} />
-                          <span className="text-xs text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <span className="text-xs text-gray-500" style={{ fontFamily: "var(--font-sans)" }}>
                             Memory
                           </span>
                         </div>
-                        <p className="text-xl text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <p className="text-xl text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
                           {systemHealth.resources.memory}%
                         </p>
                       </div>
@@ -834,11 +834,11 @@ export function SystemSettings() {
                       <div className="p-4 rounded-xl" style={{ backgroundColor: bg }}>
                         <div className="flex items-center gap-2 mb-2">
                           <HardDrive style={{ width: "16px", height: "16px", color: warning }} />
-                          <span className="text-xs text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <span className="text-xs text-gray-500" style={{ fontFamily: "var(--font-sans)" }}>
                             Disk
                           </span>
                         </div>
-                        <p className="text-xl text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <p className="text-xl text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
                           {systemHealth.resources.disk}%
                         </p>
                       </div>
@@ -846,11 +846,11 @@ export function SystemSettings() {
                       <div className="p-4 rounded-xl" style={{ backgroundColor: bg }}>
                         <div className="flex items-center gap-2 mb-2">
                           <Wifi style={{ width: "16px", height: "16px", color: primary }} />
-                          <span className="text-xs text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <span className="text-xs text-gray-500" style={{ fontFamily: "var(--font-sans)" }}>
                             Network
                           </span>
                         </div>
-                        <p className="text-xl text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <p className="text-xl text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
                           {systemHealth.resources.network}%
                         </p>
                       </div>
@@ -860,7 +860,7 @@ export function SystemSettings() {
                   {/* Services Status */}
                   <div className="rounded-2xl border border-gray-100 overflow-hidden" style={{ backgroundColor: "#ffffff" }}>
                     <div className="px-5 py-4 border-b border-gray-100">
-                      <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
+                      <h2 className="text-sm text-gray-700" style={{ fontFamily: "var(--font-sans)" }}>
                         {t.health.services}
                       </h2>
                     </div>
@@ -871,7 +871,7 @@ export function SystemSettings() {
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-3">
                               <Server style={{ width: "16px", height: "16px", color: "#6B7280" }} />
-                              <span className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                              <span className="text-sm text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
                                 {service.name}
                               </span>
                             </div>
@@ -880,7 +880,7 @@ export function SystemSettings() {
                               style={{
                                 backgroundColor: service.status === "healthy" ? "#EBFBEE" : "#FFF9DB",
                                 color: service.status === "healthy" ? success : warning,
-                                fontFamily: "Inter, sans-serif",
+                                fontFamily: "var(--font-sans)",
                               }}
                             >
                               <span
@@ -890,7 +890,7 @@ export function SystemSettings() {
                               {service.status}
                             </span>
                           </div>
-                          <p className="text-xs text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <p className="text-xs text-gray-500" style={{ fontFamily: "var(--font-sans)" }}>
                             Response time: {service.responseTime}ms
                           </p>
                         </div>
@@ -910,10 +910,10 @@ export function SystemSettings() {
           className="px-6 py-3 border-t flex items-center justify-between"
           style={{ backgroundColor: "#ffffff", borderColor: "#E5E7EB" }}
         >
-          <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
+          <p className="text-xs text-gray-400" style={{ fontFamily: "var(--font-sans)" }}>
             © 2026 M10 Platform · Technology Development Group
           </p>
-          <div className="flex items-center gap-1.5 text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
+          <div className="flex items-center gap-1.5 text-xs text-gray-400" style={{ fontFamily: "var(--font-sans)" }}>
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: success }} />
             {lang === "tr"
               ? "Tüm sistemler çalışıyor"
@@ -933,7 +933,7 @@ export function SystemSettings() {
     >
       {/* Header */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-        <h2 className="text-lg text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+        <h2 className="text-lg text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
           {modalType === "addApiKey" && "Add API Key"}
           {modalType === "deleteApiKey" && "Delete API Key"}
         </h2>

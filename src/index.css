@@ -1,8 +1,821 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
+/* ════════════════════════════════════════════════════════════════════════════
+   M10 design system
+   ────────────────────────────────────────────────────────────────────────────
+   1. Theme tokens (light + dark)       4. Motion primitives
+   2. Tailwind token bridge             5. Dark-mode adapter for legacy pages
+   3. Base typography & surfaces        6. Reduced motion
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Theme tokens ─────────────────────────────────────────────────────── */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f5f6f8;
+  --surface-1: #ffffff;
+  --surface-2: #f0f2f5;
+  --surface-3: #e7eaef;
+  --surface-inverse: #0d1117;
+  --line: #e2e6ec;
+  --line-strong: #cbd2dc;
+
+  --ink-1: #0b0f15;
+  --ink-2: #333c4a;
+  --ink-3: #566070;
+  --ink-4: #7d8695;
+
+  --accent: #4c6ef5;
+  --accent-ink: #3150d4;
+  --accent-soft: rgb(76 110 245 / 0.09);
+  --on-accent: #ffffff;
+
+  --signal-run: #0b8ea0;
+  --signal-pass: #13915a;
+  --signal-warn: #b9770e;
+  --signal-fail: #d33a5c;
+  --signal-violet: #6c4ad6;
+
+  --shadow-card: 0 1px 0 rgb(13 17 23 / 0.04), 0 1px 2px rgb(13 17 23 / 0.05);
+  --shadow-lift: 0 1px 0 rgb(13 17 23 / 0.04), 0 12px 32px -12px rgb(13 17 23 / 0.18);
+  --glass: rgb(255 255 255 / 0.78);
+  --spot-color: rgb(76 110 245 / 0.07);
+  --grid-line: rgb(13 17 23 / 0.055);
+
+  /* Slightly deeper muted grays than Tailwind's defaults, for readable secondary text. */
+  --color-gray-400: oklch(64% 0.022 261.3);
+  --color-gray-500: oklch(51% 0.027 264.4);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0a0d12;
+  --surface-1: #10141b;
+  --surface-2: #161b23;
+  --surface-3: #1d232d;
+  --surface-inverse: #f4f6f9;
+  --line: #232a35;
+  --line-strong: #323b48;
+
+  --ink-1: #eef1f5;
+  --ink-2: #c5ccd6;
+  --ink-3: #9aa3b1;
+  --ink-4: #6f7889;
+
+  --accent: #6c8cff;
+  --accent-ink: #93aaff;
+  --accent-soft: rgb(108 140 255 / 0.13);
+  --on-accent: #ffffff;
+
+  --signal-run: #3dd1e3;
+  --signal-pass: #3fd08f;
+  --signal-warn: #f2b84b;
+  --signal-fail: #ff6383;
+  --signal-violet: #a993ff;
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 18px 40px -16px rgb(0 0 0 / 0.7);
+  --glass: rgb(10 13 18 / 0.72);
+  --spot-color: rgb(108 140 255 / 0.09);
+  --grid-line: rgb(255 255 255 / 0.045);
+}
+
+/* ── 2. Tailwind token bridge ────────────────────────────────────────────── */
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-run: var(--signal-run);
+  --color-pass: var(--signal-pass);
+  --color-warn: var(--signal-warn);
+  --color-fail: var(--signal-fail);
+}
+
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── 3. Base typography & surfaces ───────────────────────────────────────── */
+
 @layer base {
+  html {
+    background-color: var(--bg);
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--ink-1);
+    font-feature-settings: 'ss02', 'cv01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.12;
+    font-optical-sizing: auto;
+  }
+
+  h3,
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.008em;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+  }
+}
+
+@layer components {
+  /* Numbers that should never jitter: durations, counters, status codes. */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'zero' 1;
+    letter-spacing: -0.01em;
+  }
+
+  /* Section eyebrow: "01 — Features" */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .kicker::after {
+    content: '';
+    width: 2.5rem;
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .kicker > b {
+    font-weight: 500;
+    color: var(--accent-ink);
+  }
+
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.6rem, 6.2vw, 5.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.027em;
+  }
+  .display-lg {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    line-height: 1.06;
+    letter-spacing: -0.028em;
+  }
+
+  /* Card surface with a hairline border and quiet depth. */
+  .panel {
+    position: relative;
+    background-color: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.25s ease, box-shadow 0.35s ease, transform 0.45s var(--ease-out-expo);
+  }
+  .panel-hover:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-2px);
+  }
+
+  /* Pointer spotlight. The pointer position (--mx/--my) is set by RootLayout. */
+  .spot {
+    isolation: isolate;
+  }
+  .spot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      var(--spot-color),
+      transparent 60%
+    );
+    transition: opacity 0.35s ease;
+  }
+  .spot:hover::before {
+    opacity: 1;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+      transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-sm {
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+    border-radius: 0.625rem;
+  }
+  .btn-primary {
+    background-color: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 1px 2px rgb(0 0 0 / 0.2);
+  }
+  .btn-primary:hover {
+    background-color: color-mix(in oklab, var(--accent) 88%, black);
+  }
+  .btn-ghost {
+    background-color: var(--surface-1);
+    color: var(--ink-1);
+    border: 1px solid var(--line-strong);
+  }
+  .btn-ghost:hover {
+    background-color: var(--surface-2);
+  }
+  .btn .btn-arrow {
+    transition: transform 0.25s var(--ease-out-expo);
+  }
+  .btn:hover .btn-arrow {
+    transform: translateX(3px);
+  }
+
+  /* Chips for run state */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.5rem;
+    padding: 0 0.5rem;
+    border-radius: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--chip, var(--ink-3));
+    background-color: color-mix(in oklab, var(--chip, var(--ink-3)) 13%, transparent);
+    border: 1px solid color-mix(in oklab, var(--chip, var(--ink-3)) 26%, transparent);
+  }
+
+  .glass {
+    background-color: var(--glass);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    backdrop-filter: saturate(1.6) blur(14px);
+  }
+
+  /* Blueprint grid backdrop, faded at the edges. */
+  .grid-backdrop {
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 78%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 78%);
+  }
+
+  /* Underline that draws in under an inline word. */
+  .ink-underline {
+    position: relative;
+    white-space: nowrap;
+  }
+  .ink-underline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.05em;
+    height: 0.06em;
+    border-radius: 1px;
+    background-color: var(--accent);
+    transform-origin: left center;
+    transform: scaleX(var(--ul, 1));
+    transition: transform 1.1s var(--ease-out-expo) 0.55s;
+  }
+
+  .link-quiet {
+    color: var(--ink-3);
+    transition: color 0.2s ease;
+  }
+  .link-quiet:hover {
+    color: var(--ink-1);
+  }
+}
+
+/* ── 4. Motion primitives ────────────────────────────────────────────────── */
+
+/* Scroll reveal. Elements are only hidden once JS has armed the observer
+   (html.reveal-armed), so content stays visible if scripts fail. */
+.reveal-armed [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.8s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+  transition-delay: calc(var(--d, 0) * 70ms);
+}
+.reveal-armed [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  /* Keep hover color/shadow transitions working on revealed cards. */
+  transition: opacity 0.8s var(--ease-out-expo) calc(var(--d, 0) * 70ms),
+    transform 0.9s var(--ease-out-expo) calc(var(--d, 0) * 70ms), background-color 0.3s ease,
+    border-color 0.25s ease, box-shadow 0.35s ease;
+}
+.reveal-armed [data-reveal].is-in:hover {
+  transition-delay: 0s;
+}
+
+/* Masked line reveal for headings: wrap each line in .mask-line > span */
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.mask-line > span {
+  display: inline-block;
+  will-change: transform;
+}
+.reveal-armed [data-reveal] .mask-line > span {
+  transform: translate3d(0, 108%, 0);
+  transition: transform 1.05s var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 95ms + 60ms);
+}
+.reveal-armed [data-reveal].is-in .mask-line > span {
+  transform: none;
+}
+.reveal-armed [data-reveal='mask'] {
+  opacity: 1;
+  transform: none;
+}
+.reveal-armed [data-reveal] .ink-underline {
+  --ul: 0;
+}
+.reveal-armed [data-reveal].is-in .ink-underline {
+  --ul: 1;
+}
+
+/* Rolling characters (counters). Each char is a .roll-char > span */
+.roll-char {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.roll-char > span {
+  display: inline-block;
+}
+.reveal-armed [data-reveal] .roll-char > span {
+  transform: translate3d(0, 100%, 0);
+  transition: transform 0.9s var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 40ms + 200ms);
+}
+.reveal-armed [data-reveal].is-in .roll-char > span {
+  transform: none;
+}
+
+/* Marquee / ticker */
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: m10-marquee var(--dur, 48s) linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-reverse .marquee-track {
+  animation-direction: reverse;
+}
+@keyframes m10-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Pointer-driven camera shift. --px/--py are in the range -1..1. */
+.parallax {
+  transform: translate3d(
+    calc(var(--px, 0) * var(--depth, 10) * 1px),
+    calc(var(--py, 0) * var(--depth, 10) * 1px),
+    0
+  );
+  transition: transform 0.9s var(--ease-out-expo);
+}
+.tilt {
+  transform: perspective(1400px) rotateX(calc(var(--py, 0) * -3deg + var(--scroll-tilt, 0deg)))
+    rotateY(calc(var(--px, 0) * 4deg)) translate3d(0, calc(var(--scroll-y, 0) * 1px), 0);
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--ease-out-expo);
+}
+
+/* Live dot */
+.live-dot {
+  position: relative;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 1px solid currentColor;
+  opacity: 0;
+  animation: m10-ping 2.2s var(--ease-out-expo) infinite;
+}
+@keyframes m10-ping {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.caret::after {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: currentColor;
+  animation: m10-blink 1.1s steps(1) infinite;
+}
+@keyframes m10-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Progress shimmer for the running step */
+.run-bar {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--signal-run) 55%, transparent),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: m10-sweep 1.4s linear infinite;
+}
+@keyframes m10-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* ── 5. Dark-mode adapter for legacy pages ───────────────────────────────── */
+/* The app pages were built with Tailwind's gray scale, light hue tints and inline
+   hex colors. In dark mode we remap those to the dark tokens here, so those
+   pages follow the theme without touching their markup or logic. */
+
+[data-theme='dark'] {
+  --color-gray-50: #161b23;
+  --color-gray-100: #1b2129;
+  --color-gray-200: #262d38;
+  --color-gray-300: #3b4452;
+  --color-gray-400: #7f8898;
+  --color-gray-500: #9aa3b1;
+  --color-gray-600: #b2bac6;
+  --color-gray-700: #c8ced8;
+  --color-gray-800: #dde2e9;
+  --color-gray-900: #eef1f5;
+  --color-gray-950: #f6f8fa;
+}
+
+/* Intentionally dark blocks (code, consoles, overlays) keep their original palette. */
+[data-theme='dark'] :is(.bg-gray-800, .bg-gray-900, .bg-gray-950, .bg-black) {
+  --color-gray-50: oklch(98.5% 0.002 247.839);
+  --color-gray-100: oklch(96.7% 0.003 264.542);
+  --color-gray-200: oklch(92.8% 0.006 264.531);
+  --color-gray-300: oklch(87.2% 0.01 258.338);
+  --color-gray-400: oklch(70.7% 0.022 261.325);
+  --color-gray-500: oklch(55.1% 0.027 264.364);
+  --color-gray-600: oklch(44.6% 0.03 256.802);
+  --color-gray-700: oklch(37.3% 0.034 259.733);
+  --color-gray-800: oklch(23% 0.02 256.848);
+  --color-gray-900: oklch(17% 0.02 264.665);
+  --color-gray-950: oklch(12% 0.015 261.692);
+}
+
+/* Dark callout panels would vanish on a dark page: lift them onto a raised surface. */
+[data-theme='dark'] .bg-gray-950.rounded-3xl {
+  background-color: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+/* Near-black primary buttons invert to stay prominent. */
+[data-theme='dark'] button.bg-gray-900 {
+  background-color: var(--ink-1);
+  color: var(--bg);
+}
+[data-theme='dark'] button.bg-gray-900:hover:not(:disabled) {
+  background-color: var(--ink-2);
+}
+
+/* White surfaces */
+[data-theme='dark'] :is(.bg-white, .hover\:bg-white:hover) {
+  background-color: var(--surface-1);
+}
+[data-theme='dark'] .bg-gray-50\/60 {
+  background-color: color-mix(in oklab, var(--surface-2) 60%, transparent);
+}
+
+/* Hue tints → translucent signal tints */
+[data-theme='dark'] :is(.bg-blue-50, .bg-blue-100, .hover\:bg-blue-100:hover) {
+  background-color: var(--accent-soft);
+}
+[data-theme='dark'] .bg-blue-50\/60 {
+  background-color: color-mix(in oklab, var(--accent) 9%, transparent);
+}
+[data-theme='dark'] :is(.bg-red-50, .bg-red-100, .hover\:bg-red-50:hover) {
+  background-color: color-mix(in oklab, var(--signal-fail) 12%, transparent);
+}
+[data-theme='dark'] .bg-red-50\/40 {
+  background-color: color-mix(in oklab, var(--signal-fail) 7%, transparent);
+}
+[data-theme='dark'] :is(.bg-green-50, .bg-green-100) {
+  background-color: color-mix(in oklab, var(--signal-pass) 12%, transparent);
+}
+[data-theme='dark'] .bg-green-50\/60 {
+  background-color: color-mix(in oklab, var(--signal-pass) 8%, transparent);
+}
+[data-theme='dark'] :is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50) {
+  background-color: color-mix(in oklab, var(--signal-warn) 12%, transparent);
+}
+[data-theme='dark'] .bg-purple-100 {
+  background-color: color-mix(in oklab, var(--signal-violet) 14%, transparent);
+}
+[data-theme='dark'] .bg-cyan-50\/50 {
+  background-color: color-mix(in oklab, var(--signal-run) 10%, transparent);
+}
+
+/* Hue text → lighter readable variants */
+[data-theme='dark'] :is(
+    .text-blue-500,
+    .text-blue-600,
+    .text-blue-700,
+    .text-blue-800,
+    .hover\:text-blue-500:hover,
+    .hover\:text-blue-600:hover,
+    .hover\:text-blue-700:hover,
+    .hover\:text-blue-800:hover,
+    .hover\:text-blue-900:hover
+  ) {
+  color: var(--accent-ink);
+}
+[data-theme='dark'] :is(
+    .text-red-400,
+    .text-red-500,
+    .text-red-600,
+    .text-red-700,
+    .text-red-800,
+    .hover\:text-red-400:hover,
+    .hover\:text-red-600:hover
+  ) {
+  color: var(--signal-fail);
+}
+[data-theme='dark'] :is(.text-green-600, .text-green-700, .text-green-800) {
+  color: var(--signal-pass);
+}
+[data-theme='dark'] :is(
+    .text-yellow-700,
+    .text-yellow-800,
+    .text-amber-600,
+    .text-amber-700,
+    .text-amber-800,
+    .text-orange-700
+  ) {
+  color: var(--signal-warn);
+}
+[data-theme='dark'] .text-purple-700 {
+  color: var(--signal-violet);
+}
+[data-theme='dark'] :is(.text-cyan-700, .text-cyan-800) {
+  color: var(--signal-run);
+}
+
+/* Hue borders */
+[data-theme='dark'] :is(.border-blue-100, .border-blue-200, .border-blue-300) {
+  border-color: color-mix(in oklab, var(--accent) 30%, var(--line));
+}
+[data-theme='dark'] :is(.border-red-100, .border-red-200, .hover\:border-red-200:hover) {
+  border-color: color-mix(in oklab, var(--signal-fail) 30%, var(--line));
+}
+[data-theme='dark'] :is(.border-green-100, .border-green-200) {
+  border-color: color-mix(in oklab, var(--signal-pass) 30%, var(--line));
+}
+[data-theme='dark'] :is(.border-yellow-200, .border-amber-100, .border-orange-100) {
+  border-color: color-mix(in oklab, var(--signal-warn) 30%, var(--line));
+}
+[data-theme='dark'] .border-cyan-100 {
+  border-color: color-mix(in oklab, var(--signal-run) 30%, var(--line));
+}
+[data-theme='dark'] :is(.ring-blue-100, .ring-blue-200) {
+  --tw-ring-color: color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+/* Inline-style colors (React serialises hex to rgb() in the style attribute). */
+[data-theme='dark'] [style*='background-color: rgb(255, 255, 255)'] {
+  background-color: var(--surface-1) !important;
+}
+[data-theme='dark'] :is(
+    [style*='background-color: rgb(248, 249, 250)'],
+    [style*='background-color: rgb(249, 250, 251)'],
+    [style*='background-color: rgb(243, 244, 246)'],
+    [style*='background-color: rgb(241, 243, 245)']
+  ) {
+  background-color: var(--surface-2) !important;
+}
+[data-theme='dark'] [style*='background-color: rgb(229, 231, 235)'] {
+  background-color: var(--line) !important;
+}
+[data-theme='dark'] :is(
+    [style*='background-color: rgb(238, 242, 255)'],
+    [style*='background-color: rgb(231, 245, 255)']
+  ) {
+  background-color: var(--accent-soft) !important;
+}
+[data-theme='dark'] [style*='background-color: rgb(235, 251, 238)'] {
+  background-color: color-mix(in oklab, var(--signal-pass) 13%, transparent) !important;
+}
+[data-theme='dark'] :is(
+    [style*='background-color: rgb(255, 249, 219)'],
+    [style*='background-color: rgb(255, 232, 163)']
+  ) {
+  background-color: color-mix(in oklab, var(--signal-warn) 13%, transparent) !important;
+}
+[data-theme='dark'] :is(
+    [style*='background-color: rgb(255, 245, 245)'],
+    [style*='background-color: rgb(255, 227, 227)']
+  ) {
+  background-color: color-mix(in oklab, var(--signal-fail) 13%, transparent) !important;
+}
+[data-theme='dark'] [style*='background-color: rgb(243, 240, 255)'] {
+  background-color: color-mix(in oklab, var(--signal-violet) 14%, transparent) !important;
+}
+[data-theme='dark'] [style*='background-color: rgb(255, 240, 246)'] {
+  background-color: color-mix(in oklab, #f06595 14%, transparent) !important;
+}
+[data-theme='dark'] [style*='background-color: rgb(227, 250, 252)'] {
+  background-color: color-mix(in oklab, var(--signal-run) 13%, transparent) !important;
+}
+[data-theme='dark'] :is(
+    [style*='border-color: rgb(229, 231, 235)'],
+    [style*='border-color: rgb(243, 244, 246)'],
+    [style*='border-color: rgb(209, 213, 219)']
+  ) {
+  border-color: var(--line) !important;
+}
+[data-theme='dark'] :is([style^='color: rgb(17, 24, 39)'], [style*=' color: rgb(17, 24, 39)']) {
+  color: var(--ink-1) !important;
+}
+[data-theme='dark'] :is(
+    [style^='color: rgb(31, 41, 55)'],
+    [style*=' color: rgb(31, 41, 55)'],
+    [style^='color: rgb(55, 65, 81)'],
+    [style*=' color: rgb(55, 65, 81)']
+  ) {
+  color: var(--ink-2) !important;
+}
+[data-theme='dark'] :is(
+    [style^='color: rgb(107, 114, 128)'],
+    [style*=' color: rgb(107, 114, 128)'],
+    [style^='color: rgb(134, 142, 150)'],
+    [style*=' color: rgb(134, 142, 150)']
+  ) {
+  color: var(--ink-3) !important;
+}
+[data-theme='dark'] :is([style^='color: rgb(133, 100, 4)'], [style*=' color: rgb(133, 100, 4)']) {
+  color: var(--signal-warn) !important;
+}
+
+/* Charts (recharts) */
+[data-theme='dark'] .recharts-cartesian-grid line {
+  stroke: var(--line);
+}
+[data-theme='dark'] :is(.recharts-cartesian-axis-tick-value, .recharts-text) {
+  fill: var(--ink-3);
+}
+[data-theme='dark'] .recharts-cartesian-axis-line,
+[data-theme='dark'] .recharts-cartesian-axis-tick-line {
+  stroke: var(--line-strong);
+}
+[data-theme='dark'] .recharts-default-tooltip {
+  background-color: var(--surface-2) !important;
+  border-color: var(--line-strong) !important;
+  color: var(--ink-1);
+}
+[data-theme='dark'] .recharts-tooltip-cursor {
+  fill: var(--surface-3);
+}
+
+/* Shadows read as smudges on dark: swap for a hairline lift. */
+[data-theme='dark'] :is(.shadow-sm, .shadow, .shadow-md, .hover\:shadow-sm:hover, .hover\:shadow-md:hover) {
+  --tw-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -12px rgb(0 0 0 / 0.6);
+}
+[data-theme='dark'] :is(.shadow-lg, .shadow-xl, .shadow-2xl) {
+  --tw-shadow: 0 0 0 1px var(--line-strong), 0 24px 48px -16px rgb(0 0 0 / 0.75);
+}
+
+/* ── 6. Reduced motion ───────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
+  }
+  .marquee-track > [aria-hidden='true'] {
+    display: none;
+  }
+  .marquee-track > div {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    justify-content: center;
+  }
+  .marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .parallax,
+  .tilt {
+    transform: none !important;
   }
 }

@@ -1,63 +1,112 @@
+import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
+
 import { LanguageSwitcher } from "@/shared/ui/LanguageSwitcher";
-import { primary, bg } from "@/shared/styles/colors";
+import { ThemeToggle } from "@/shared/ui/ThemeToggle";
+import { BrandMark } from "@/shared/ui/BrandMark";
+import { MaskLines } from "@/shared/ui/Kinetic";
+import { useLangStore } from "@/shared/stores/langStore";
+import { cssVars, usePointerParallax } from "@/shared/lib/motion";
+import { RunConsole } from "@/pages/home/components/hero/RunConsole";
 
 interface AuthLayoutProps {
   children: React.ReactNode;
   footerLinks: string[];
 }
 
+const SHOWCASE = {
+  en: {
+    title: ["Every release,", "verified."],
+    body: "Run cross-browser, visual and accessibility checks on every commit, and watch each step live.",
+  },
+  tr: {
+    title: ["Her sürüm,", "doğrulanmış."],
+    body: "Her commit'te tarayıcılar arası, görsel ve erişilebilirlik testlerini çalıştırın; her adımı canlı izleyin.",
+  },
+  de: {
+    title: ["Jedes Release,", "geprüft."],
+    body: "Führen Sie bei jedem Commit Cross-Browser-, visuelle und Barrierefreiheitstests aus und verfolgen Sie jeden Schritt live.",
+  },
+};
+
 export function AuthLayout({ children, footerLinks }: AuthLayoutProps) {
   const navigate = useNavigate();
+  const { lang } = useLangStore();
+  const showcase = SHOWCASE[lang];
+  const showcaseRef = useRef<HTMLElement>(null);
+
+  usePointerParallax(showcaseRef);
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: bg, fontFamily: "Inter, sans-serif" }}>
-      {/* Top bar */}
-      <header className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white">
-        <button
-          onClick={() => navigate("/")}
-          className="flex items-center gap-2.5 hover:opacity-80 transition-opacity cursor-pointer"
-        >
-            <div className="flex items-center gap-3">
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center"
-                style={{ backgroundColor: primary }}
-              >
-                <span className="text-white text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
-                  M10
-                </span>
-              </div>
-              <div>
-                <span className="text-gray-900 text-base" style={{ fontFamily: "Inter, sans-serif" }}>
-                  M10 Platform
-                </span>
-                <p className="text-xs text-start text-gray-400 leading-none" style={{ fontFamily: "Inter, sans-serif" }}>
-                  Test Automation
-                </p>
-              </div>
-            </div>
-        </button>
-        <LanguageSwitcher />
-      </header>
-
-      {/* Content */}
-      <div className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md">
-          {children}
-
-          {/* Footer links */}
-          <div className="flex items-center justify-center gap-4 mt-6">
-            {footerLinks.map((link, i) => (
-              <a key={i} href="#" className="text-xs text-gray-400 hover:text-gray-600 transition-colors" style={{ fontFamily: "Inter, sans-serif" }}>
-                {link}
-              </a>
-            ))}
+    <div className="grid min-h-screen bg-bg lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      {/* Form column */}
+      <div className="relative flex min-h-screen flex-col">
+        <header className="flex items-center justify-between px-5 py-4 sm:px-8">
+          <button
+            onClick={() => navigate("/")}
+            className="rounded-lg transition-opacity hover:opacity-80 cursor-pointer"
+            aria-label="M10 Platform home"
+          >
+            <BrandMark />
+          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LanguageSwitcher />
           </div>
-          <p className="text-center text-xs text-gray-400 mt-3" style={{ fontFamily: "Inter, sans-serif" }}>
-            © 2026 M10 Platform · Technology Development Group
-          </p>
+        </header>
+
+        <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">
+          <div className="w-full max-w-[440px]" data-reveal>
+            {children}
+
+            {/* Footer links */}
+            <div className="mt-7 flex items-center justify-center gap-5">
+              {footerLinks.map((link, i) => (
+                <a key={i} href="#" className="link-quiet text-[13px]">
+                  {link}
+                </a>
+              ))}
+            </div>
+            <p className="mt-3 text-center font-mono text-[11px] text-ink-4">
+              © 2026 M10 Platform · Technology Development Group
+            </p>
+          </div>
         </div>
       </div>
+
+      {/* Showcase column (desktop) */}
+      <aside
+        ref={showcaseRef}
+        aria-hidden
+        className="relative hidden overflow-hidden border-l border-line bg-surface-1 lg:flex lg:flex-col lg:justify-center"
+      >
+        <div className="parallax grid-backdrop absolute -inset-16" style={cssVars({ "--depth": -12 })} />
+
+        <div className="relative mx-auto w-full max-w-[560px] px-12 py-16">
+          <div data-reveal="mask">
+            <p className="kicker mb-6">
+              <b>M10</b>
+              {lang === "tr" ? "Test Otomasyonu" : lang === "de" ? "Testautomatisierung" : "Test Automation"}
+            </p>
+            <h2 className="display-lg text-ink-1">
+              <MaskLines lines={showcase.title} />
+            </h2>
+            <p
+              className="mt-5 max-w-md text-[16px] leading-[1.7] text-ink-3"
+              data-reveal
+              style={cssVars({ "--d": 3 })}
+            >
+              {showcase.body}
+            </p>
+          </div>
+
+          <div className="mt-12 [perspective:1400px]" data-reveal style={cssVars({ "--d": 4 })}>
+            <div className="tilt">
+              <RunConsole />
+            </div>
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }

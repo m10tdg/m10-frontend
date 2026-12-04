@@ -62,7 +62,7 @@ const RANGES: LogRange[] = ["24h", "7d", "30d", "90d"];
 const LEVELS: LogLevel[] = ["error", "warning", "info", "success"];
 const SOURCES: DashboardKind[] = ["live", "compare", "visual", "analytics", "recorder"];
 const LEVEL_CHART_COLORS: Record<LogLevel, string> = { error: danger, warning, info: primary, success };
-const FONT = { fontFamily: "Inter, sans-serif" };
+const FONT = { fontFamily: "var(--font-sans)" };
 const CARD = "rounded-2xl border border-gray-100 bg-white";
 const SELECT =
   "px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-700 bg-white focus:outline-none focus:border-blue-500 transition-colors cursor-pointer";
@@ -551,10 +551,10 @@ const TOOLTIP_STYLE = {
   borderRadius: "12px",
   border: "1px solid #E5E7EB",
   boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
-  fontFamily: "Inter, sans-serif",
+  fontFamily: "var(--font-sans)",
   fontSize: "12px",
 };
-const AXIS_TICK = { fontSize: 11, fill: "#9CA3AF", fontFamily: "Inter, sans-serif" };
+const AXIS_TICK = { fontSize: 11, fill: "#9CA3AF", fontFamily: "var(--font-sans)" };
 
 function AnalyticsTab({
   t,

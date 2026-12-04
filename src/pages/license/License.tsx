@@ -124,7 +124,7 @@ export function LicenseManagement() {
   ];
 
   return (
-    <div className="flex min-h-screen" style={{ backgroundColor: bg, fontFamily: "Inter, sans-serif" }}>
+    <div className="flex min-h-screen" style={{ backgroundColor: bg, fontFamily: "var(--font-sans)" }}>
       <AdminSidebar collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
       <div className="flex-1 flex flex-col min-w-0">
         <TopBar lang={lang} notifCount={0} onNotifClick={() => undefined} />

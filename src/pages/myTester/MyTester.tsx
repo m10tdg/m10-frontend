@@ -236,7 +236,7 @@ export function MyTester() {
     value ? new Date(value).toLocaleString(lang) : "—";
 
   return (
-    <div className="flex min-h-screen" style={{ backgroundColor: bg, fontFamily: "Inter, sans-serif" }}>
+    <div className="flex min-h-screen" style={{ backgroundColor: bg, fontFamily: "var(--font-sans)" }}>
       <AdminSidebar collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar

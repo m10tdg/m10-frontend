@@ -1,8 +1,9 @@
-import { Sparkles, Bot, Zap, GitBranch } from "lucide-react";
+import { ScanEye, Bot, Activity, GitBranch } from "lucide-react";
 
+// `color` is a theme token; `tag` is a short mono label shown on the card.
 export const innovationConfig = [
-  { icon: Sparkles, gradient: ["#4C6EF5", "#74C0FC"] },
-  { icon: Bot, gradient: ["#7048E8", "#F06595"] },
-  { icon: Zap, gradient: ["#40C057", "#34D399"] },
-  { icon: GitBranch, gradient: ["#FAB005", "#FA5252"] },
+  { icon: ScanEye, color: "var(--accent)", tag: "visual.diff" },
+  { icon: Bot, color: "var(--signal-violet)", tag: "testbot.nl" },
+  { icon: Activity, color: "var(--signal-run)", tag: "live.stream" },
+  { icon: GitBranch, color: "var(--signal-pass)", tag: "ci.sdk" },
 ];

@@ -21,7 +21,7 @@ export function OwnerLayout() {
   };
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: bg, fontFamily: "Inter, sans-serif" }}>
+    <div className="min-h-screen" style={{ backgroundColor: bg, fontFamily: "var(--font-sans)" }}>
       <OwnerHeader
         owner={owner}
         badge={tx.badge}

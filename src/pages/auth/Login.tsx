@@ -82,19 +82,19 @@ export function LoginPage() {
   return (
     <AuthLayout footerLinks={[tx.footer.privacy, tx.footer.terms, tx.footer.help]}>
       {/* Card */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+      <div className="panel overflow-hidden shadow-[var(--shadow-lift)]">
         {/* Card header accent */}
-        <div className="h-1.5 w-full bg-linear-to-r from-blue-500 to-purple-600" />
+        <div className="h-px w-full bg-linear-to-r from-transparent via-accent to-transparent opacity-60" />
 
         <div className="px-8 py-8">
           {/* Logo + Title */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 bg-blue-50">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-blue-500">
-                <span className="text-white text-sm font-medium">M10</span>
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5 border border-line bg-surface-2">
+              <div className="w-10 h-10 rounded-[11px] flex items-center justify-center bg-ink-1">
+                <span className="font-mono text-[13px] font-semibold text-[var(--bg)]">M10</span>
               </div>
             </div>
-            <h1 className="text-gray-900 mb-1 text-2xl font-semibold">
+            <h1 className="text-ink-1 mb-1 text-[1.75rem] tracking-[-0.025em]">
               {tx.title}
             </h1>
             <p className="text-sm text-gray-500">
@@ -196,7 +196,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-white text-sm transition-opacity mt-2 bg-blue-500 hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-[15px] font-medium mt-2 btn-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {loading ? (
                 <>
@@ -221,7 +221,7 @@ export function LoginPage() {
               <div className="w-full border-t border-gray-200" />
             </div>
             <div className="relative flex justify-center">
-              <span className="px-3 bg-white text-xs text-gray-400">
+              <span className="px-3 bg-surface-1 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-4">
                 {tx.orContinueWith}
               </span>
             </div>

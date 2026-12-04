@@ -50,16 +50,16 @@ export function OwnerLoginPage() {
 
   return (
     <AuthLayout footerLinks={[]}>
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="h-1.5 w-full bg-linear-to-r from-gray-800 to-blue-600" />
+      <div className="panel overflow-hidden shadow-[var(--shadow-lift)]">
+        <div className="h-px w-full bg-linear-to-r from-transparent via-accent to-transparent opacity-60" />
 
         <div className="px-8 py-8">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 bg-gray-100">
-              <ShieldCheck className="w-7 h-7 text-gray-800" />
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5 border border-line bg-surface-2">
+              <ShieldCheck className="w-6 h-6 text-ink-1" strokeWidth={1.75} />
             </div>
             <p className="text-xs uppercase tracking-wide text-blue-600 mb-1">{tx.badge}</p>
-            <h1 className="text-gray-900 mb-1 text-2xl font-semibold">{tx.login.title}</h1>
+            <h1 className="text-ink-1 mb-1 text-[1.75rem] tracking-[-0.025em]">{tx.login.title}</h1>
             <p className="text-sm text-gray-500">{tx.login.subtitle}</p>
           </div>
 
@@ -108,7 +108,7 @@ export function OwnerLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-white text-sm transition-colors mt-2 bg-gray-900 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-[15px] font-medium mt-2 btn-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {loading ? tx.login.submitting : (
                 <>

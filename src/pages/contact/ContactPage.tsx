@@ -5,7 +5,8 @@ import { Link } from "react-router-dom";
 import { submitContactMessage } from "@/features/contact/api";
 import { contactTranslations } from "@/shared/config/translations/contact";
 import { useLangStore } from "@/shared/stores/langStore";
-import { primary } from "@/shared/styles/colors";
+import { cssVars } from "@/shared/lib/motion";
+import { MaskLines } from "@/shared/ui/Kinetic";
 import { FooterWidget } from "@/pages/home/components/footer";
 import { NavbarWidget } from "@/pages/home/components/navbar";
 
@@ -39,58 +40,96 @@ export function ContactPage() {
     { key: "subject", label: tx.subject, placeholder: tx.subjectPlaceholder, type: "text", maxLength: 200 },
   ] as const;
 
+  const fieldClass =
+    "w-full rounded-xl border border-line-strong bg-surface-1 px-4 text-[15px] text-ink-1 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-ink-4 hover:border-ink-4 focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-soft)]";
+
   return (
-    <div className="min-h-screen bg-surface-bg font-sans">
+    <div className="min-h-screen bg-bg font-sans">
       <NavbarWidget />
       <main>
-        <section className="relative overflow-hidden bg-white px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
-          <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-blue-50" />
+        <section className="relative overflow-hidden px-4 pb-20 pt-12 sm:px-6 sm:pb-28 sm:pt-16 lg:px-8">
+          <div aria-hidden className="grid-backdrop pointer-events-none absolute inset-0" />
           <div className="relative mx-auto max-w-7xl">
             <Link
               to="/"
-              className="mb-9 inline-flex items-center gap-2 text-sm text-gray-500 transition-colors hover:text-gray-900"
+              className="group mb-10 inline-flex items-center gap-2 text-sm text-ink-3 transition-colors hover:text-ink-1"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
               {tx.backHome}
             </Link>
-            <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-              <div className="pt-2">
-                <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
+            <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+              <div data-reveal="mask">
+                <p className="kicker mb-6">
+                  <b>—</b>
                   {tx.eyebrow}
                 </p>
-                <h1 className="max-w-xl text-4xl font-semibold leading-tight tracking-tight text-gray-950 sm:text-5xl">
-                  {tx.title}
+                <h1 className="max-w-xl text-[clamp(2.4rem,5vw,4rem)] leading-[1.04] tracking-[-0.03em] text-ink-1">
+                  <MaskLines lines={[tx.title]} />
                 </h1>
-                <p className="mt-6 max-w-lg text-lg leading-8 text-gray-600">{tx.subtitle}</p>
+                <p
+                  className="mt-6 max-w-lg text-[17px] leading-[1.7] text-ink-3 sm:text-lg"
+                  data-reveal
+                  style={cssVars({ "--d": 3 })}
+                >
+                  {tx.subtitle}
+                </p>
 
-                <div className="mt-10 space-y-5">
-                  <div className="flex items-start gap-4 rounded-2xl border border-gray-100 bg-gray-50 p-5">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
-                      <Mail className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <h2 className="font-medium text-gray-900">{tx.contactTitle}</h2>
-                      <p className="mt-1 text-sm leading-6 text-gray-600">{tx.contactDescription}</p>
+                <div className="mt-12 border-t border-line">
+                  {[
+                    { icon: Mail, title: tx.contactTitle, body: tx.contactDescription },
+                    { icon: MessageSquareText, title: tx.responseTitle, body: tx.responseDescription },
+                  ].map(({ icon: Icon, title, body }, i) => (
+                    <div
+                      key={title}
+                      data-reveal
+                      style={cssVars({ "--d": 4 + i })}
+                      className="flex items-start gap-5 border-b border-line py-6"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line-strong text-ink-1">
+                        <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                      </span>
+                      <div>
+                        <h2 className="text-[16px] font-semibold text-ink-1">{title}</h2>
+                        <p className="mt-1.5 text-[14.5px] leading-[1.65] text-ink-3">{body}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-start gap-4 rounded-2xl border border-gray-100 bg-gray-50 p-5">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
-                      <MessageSquareText className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <h2 className="font-medium text-gray-900">{tx.responseTitle}</h2>
-                      <p className="mt-1 text-sm leading-6 text-gray-600">{tx.responseDescription}</p>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
 
-              <section className="rounded-3xl border border-gray-200 bg-white p-6 shadow-xl shadow-gray-900/5 sm:p-9">
-                <h2 className="text-xl font-semibold text-gray-900">{tx.formTitle}</h2>
-                <form className="mt-7 space-y-5" onSubmit={handleSubmit}>
-                  {fields.map(({ key, label, placeholder, type, maxLength }) => (
+              <section
+                className="panel p-6 shadow-[var(--shadow-lift)] sm:p-10"
+                data-reveal
+                style={cssVars({ "--d": 3 })}
+              >
+                <div className="flex items-center justify-between">
+                  <h2 className="text-[1.5rem] tracking-[-0.02em] text-ink-1">{tx.formTitle}</h2>
+                  <span className="live-dot !h-1.5 !w-1.5 text-pass" aria-hidden />
+                </div>
+                <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    {fields.slice(0, 2).map(({ key, label, placeholder, type, maxLength }) => (
+                      <div key={key}>
+                        <label htmlFor={key} className="mb-1.5 block text-[13.5px] font-medium text-ink-2">
+                          {label}
+                        </label>
+                        <input
+                          id={key}
+                          type={type}
+                          required
+                          maxLength={maxLength}
+                          autoComplete={key === "name" ? "name" : "email"}
+                          value={form[key]}
+                          onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))}
+                          placeholder={placeholder}
+                          className={`${fieldClass} h-12`}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  {fields.slice(2).map(({ key, label, placeholder, type, maxLength }) => (
                     <div key={key}>
-                      <label htmlFor={key} className="mb-2 block text-sm font-medium text-gray-700">
+                      <label htmlFor={key} className="mb-1.5 block text-[13.5px] font-medium text-ink-2">
                         {label}
                       </label>
                       <input
@@ -98,49 +137,55 @@ export function ContactPage() {
                         type={type}
                         required
                         maxLength={maxLength}
-                        autoComplete={key === "name" ? "name" : key === "email" ? "email" : "off"}
+                        autoComplete="off"
                         value={form[key]}
                         onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))}
                         placeholder={placeholder}
-                        className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+                        className={`${fieldClass} h-12`}
                       />
                     </div>
                   ))}
                   <div>
-                    <label htmlFor="message" className="mb-2 block text-sm font-medium text-gray-700">
-                      {tx.message}
-                    </label>
+                    <div className="mb-1.5 flex items-baseline justify-between">
+                      <label htmlFor="message" className="block text-[13.5px] font-medium text-ink-2">
+                        {tx.message}
+                      </label>
+                      <span className="num text-[11px] text-ink-4">{form.message.length}/5000</span>
+                    </div>
                     <textarea
                       id="message"
                       required
                       maxLength={5000}
-                      rows={5}
+                      rows={6}
                       value={form.message}
                       onChange={(event) =>
                         setForm((current) => ({ ...current, message: event.target.value }))
                       }
                       placeholder={tx.messagePlaceholder}
-                      className="w-full resize-y rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+                      className={`${fieldClass} resize-y py-3 leading-[1.6]`}
                     />
                   </div>
                   {result && (
                     <div
                       role={result === "success" ? "status" : "alert"}
-                      className={`rounded-xl px-4 py-3 text-sm ${
-                        result === "success" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
-                      }`}
+                      className="flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm"
+                      style={{
+                        color: result === "success" ? "var(--signal-pass)" : "var(--signal-fail)",
+                        borderColor: `color-mix(in oklab, ${result === "success" ? "var(--signal-pass)" : "var(--signal-fail)"} 30%, transparent)`,
+                        backgroundColor: `color-mix(in oklab, ${result === "success" ? "var(--signal-pass)" : "var(--signal-fail)"} 9%, transparent)`,
+                      }}
                     >
+                      {result === "success" && <CheckCircle2 className="h-4 w-4 shrink-0" />}
                       {result === "success" ? tx.success : tx.failure}
                     </div>
                   )}
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 hover:cursor-pointer"
-                    style={{ backgroundColor: primary }}
+                    className="btn btn-primary h-12 w-full text-[15px] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting ? tx.sending : tx.send}
-                    {result !== "success" && <ArrowRight className="h-4 w-4" />}
+                    {result !== "success" && <ArrowRight className="btn-arrow h-4 w-4" />}
                     {result === "success" && <CheckCircle2 className="h-4 w-4" />}
                   </button>
                 </form>

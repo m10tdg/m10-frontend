@@ -4,7 +4,7 @@ import type { BrowserName } from "@/entities/browseEmAll";
 import { useLangStore } from "@/shared/stores/langStore";
 import { testEnvTranslations } from "@/shared/config/translations/testEnvironments";
 
-export const font = { fontFamily: "Inter, sans-serif" };
+export const font = { fontFamily: "var(--font-sans)" };
 
 export function useT() {
   const { lang } = useLangStore();

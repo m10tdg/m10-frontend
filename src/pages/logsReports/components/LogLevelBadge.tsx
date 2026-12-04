@@ -29,7 +29,7 @@ export function LogLevelBadge({ level, label, size = "sm" }: LogLevelBadgeProps)
         backgroundColor: config.bg,
         color: config.text,
         borderColor: config.border,
-        fontFamily: "Inter, sans-serif",
+        fontFamily: "var(--font-sans)",
         fontWeight: 600,
         letterSpacing: "0.025em",
       }}

@@ -8,8 +8,7 @@ export function SocialButton({ children, onClick }: SocialButtonProps) {
     <button
       type="button"
       onClick={onClick}
-      className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 transition-colors text-sm text-gray-700 cursor-pointer"
-      style={{ fontFamily: "Inter, sans-serif" }}
+      className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface-1 px-4 text-[14.5px] font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink-1 cursor-pointer"
     >
       {children}
     </button>

@@ -145,7 +145,7 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="flex min-h-screen" style={{ backgroundColor: bg, fontFamily: "Inter, sans-serif" }}>
+    <div className="flex min-h-screen" style={{ backgroundColor: bg, fontFamily: "var(--font-sans)" }}>
       <AdminSidebar collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -158,10 +158,10 @@ export function ProfilePage() {
         <main className="flex-1 p-6 overflow-auto">
           {/* Page Header */}
           <div className="mb-6">
-            <h1 className="text-gray-900 mb-0.5" style={{ fontSize: "1.375rem", fontFamily: "Inter, sans-serif" }}>
+            <h1 className="text-gray-900 mb-0.5" style={{ fontSize: "1.375rem", fontFamily: "var(--font-sans)" }}>
               {t.pageTitle}
             </h1>
-            <p className="text-sm text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
+            <p className="text-sm text-gray-500" style={{ fontFamily: "var(--font-sans)" }}>
               {t.pageSubtitle}
             </p>
           </div>
@@ -179,7 +179,7 @@ export function ProfilePage() {
                   <div className="relative group">
                     <div
                       className="w-24 h-24 rounded-2xl flex items-center justify-center text-white text-2xl shrink-0"
-                      style={{ backgroundColor: primary, fontFamily: "Inter, sans-serif" }}
+                      style={{ backgroundColor: primary, fontFamily: "var(--font-sans)" }}
                     >
                       AT
                     </div>
@@ -192,13 +192,13 @@ export function ProfilePage() {
 
                   {/* Info */}
                   <div className="flex-1">
-                    <h2 className="text-xl text-gray-900 mb-1" style={{ fontFamily: "Inter, sans-serif" }}>
+                    <h2 className="text-xl text-gray-900 mb-1" style={{ fontFamily: "var(--font-sans)" }}>
                       {profileData.fullName}
                     </h2>
                     <div className="flex items-center gap-2 mb-3">
                       <span
                         className="px-3 py-1 rounded-lg text-xs text-white"
-                        style={{ backgroundColor: primary, fontFamily: "Inter, sans-serif" }}
+                        style={{ backgroundColor: primary, fontFamily: "var(--font-sans)" }}
                       >
                         Senior QA Engineer
                       </span>
@@ -206,19 +206,19 @@ export function ProfilePage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                       <div className="flex items-center gap-2 text-gray-600">
                         <Mail style={{ width: "14px", height: "14px" }} />
-                        <span style={{ fontFamily: "Inter, sans-serif" }}>{profileData.email}</span>
+                        <span style={{ fontFamily: "var(--font-sans)" }}>{profileData.email}</span>
                       </div>
                       <div className="flex items-center gap-2 text-gray-600">
                         <MapPin style={{ width: "14px", height: "14px" }} />
-                        <span style={{ fontFamily: "Inter, sans-serif" }}>{profileData.location}</span>
+                        <span style={{ fontFamily: "var(--font-sans)" }}>{profileData.location}</span>
                       </div>
                       <div className="flex items-center gap-2 text-gray-600">
                         <Phone style={{ width: "14px", height: "14px" }} />
-                        <span style={{ fontFamily: "Inter, sans-serif" }}>{profileData.phone}</span>
+                        <span style={{ fontFamily: "var(--font-sans)" }}>{profileData.phone}</span>
                       </div>
                       <div className="flex items-center gap-2 text-gray-600">
                         <Calendar style={{ width: "14px", height: "14px" }} />
-                        <span style={{ fontFamily: "Inter, sans-serif" }}>
+                        <span style={{ fontFamily: "var(--font-sans)" }}>
                           {t.profile.joinedOn} January 15, 2023
                         </span>
                       </div>
@@ -233,14 +233,14 @@ export function ProfilePage() {
                 style={{ backgroundColor: "#ffffff" }}
               >
                 <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                  <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
+                  <h2 className="text-sm text-gray-700" style={{ fontFamily: "var(--font-sans)" }}>
                     {t.profile.title}
                   </h2>
                   {!isEditingProfile ? (
                     <button
                       onClick={() => setIsEditingProfile(true)}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs hover:bg-gray-50 transition-colors cursor-pointer"
-                      style={{ color: primary, fontFamily: "Inter, sans-serif" }}
+                      style={{ color: primary, fontFamily: "var(--font-sans)" }}
                     >
                       <Edit2 style={{ width: "12px", height: "12px" }} />
                       {t.profile.edit}
@@ -250,7 +250,7 @@ export function ProfilePage() {
                       <button
                         onClick={() => setIsEditingProfile(false)}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
-                        style={{ fontFamily: "Inter, sans-serif" }}
+                        style={{ fontFamily: "var(--font-sans)" }}
                       >
                         <X style={{ width: "12px", height: "12px" }} />
                         {t.profile.cancel}
@@ -258,7 +258,7 @@ export function ProfilePage() {
                       <button
                         onClick={handleProfileSave}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-white cursor-pointer"
-                        style={{ backgroundColor: primary, fontFamily: "Inter, sans-serif" }}
+                        style={{ backgroundColor: primary, fontFamily: "var(--font-sans)" }}
                       >
                         <Check style={{ width: "12px", height: "12px" }} />
                         {t.profile.save}
@@ -270,7 +270,7 @@ export function ProfilePage() {
                 <div className="p-5 space-y-4">
                   <div>
                     <div>
-                      <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                      <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "var(--font-sans)" }}>
                         {t.profile.fullName}
                       </label>
                       <input
@@ -279,13 +279,13 @@ export function ProfilePage() {
                         onChange={(e) => setProfileData({ ...profileData, fullName: e.target.value })}
                         disabled={!isEditingProfile}
                         className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 disabled:bg-gray-50 disabled:text-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
-                        style={{ fontFamily: "Inter, sans-serif" }}
+                        style={{ fontFamily: "var(--font-sans)" }}
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                    <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "var(--font-sans)" }}>
                       {t.profile.email}
                     </label>
                     <input
@@ -294,12 +294,12 @@ export function ProfilePage() {
                       onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
                       disabled={!isEditingProfile}
                       className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 disabled:bg-gray-50 disabled:text-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
-                      style={{ fontFamily: "Inter, sans-serif" }}
+                      style={{ fontFamily: "var(--font-sans)" }}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                    <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "var(--font-sans)" }}>
                       {t.profile.phone}
                     </label>
                     <input
@@ -308,12 +308,12 @@ export function ProfilePage() {
                       onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
                       disabled={!isEditingProfile}
                       className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 disabled:bg-gray-50 disabled:text-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
-                      style={{ fontFamily: "Inter, sans-serif" }}
+                      style={{ fontFamily: "var(--font-sans)" }}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                    <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "var(--font-sans)" }}>
                       {t.profile.bio}
                     </label>
                     <textarea
@@ -322,12 +322,12 @@ export function ProfilePage() {
                       disabled={!isEditingProfile}
                       rows={3}
                       className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 disabled:bg-gray-50 disabled:text-gray-500 focus:outline-none focus:border-blue-500 transition-colors resize-none"
-                      style={{ fontFamily: "Inter, sans-serif" }}
+                      style={{ fontFamily: "var(--font-sans)" }}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                    <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "var(--font-sans)" }}>
                       {t.profile.location}
                     </label>
                     <input
@@ -336,7 +336,7 @@ export function ProfilePage() {
                       onChange={(e) => setProfileData({ ...profileData, location: e.target.value })}
                       disabled={!isEditingProfile}
                       className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 disabled:bg-gray-50 disabled:text-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
-                      style={{ fontFamily: "Inter, sans-serif" }}
+                      style={{ fontFamily: "var(--font-sans)" }}
                     />
                   </div>
                 </div>
@@ -348,7 +348,7 @@ export function ProfilePage() {
                 style={{ backgroundColor: "#ffffff" }}
               >
                 <div className="px-5 py-4 border-b border-gray-100">
-                  <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
+                  <h2 className="text-sm text-gray-700" style={{ fontFamily: "var(--font-sans)" }}>
                     {t.security.title}
                   </h2>
                 </div>
@@ -365,10 +365,10 @@ export function ProfilePage() {
                           <Key style={{ width: "18px", height: "18px", color: primary }} />
                         </div>
                         <div>
-                          <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <p className="text-sm text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.security.password}
                           </p>
-                          <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <p className="text-xs text-gray-400" style={{ fontFamily: "var(--font-sans)" }}>
                             Last changed 3 months ago
                           </p>
                         </div>
@@ -376,7 +376,7 @@ export function ProfilePage() {
                       <button
                         onClick={() => setIsEditingPassword(!isEditingPassword)}
                         className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
-                        style={{ fontFamily: "Inter, sans-serif" }}
+                        style={{ fontFamily: "var(--font-sans)" }}
                       >
                         {isEditingPassword ? t.profile.cancel : t.profile.edit}
                       </button>
@@ -385,7 +385,7 @@ export function ProfilePage() {
                     {isEditingPassword && (
                       <div className="space-y-3 mt-4 pl-13">
                         <div>
-                          <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.security.currentPassword}
                           </label>
                           <input
@@ -393,11 +393,11 @@ export function ProfilePage() {
                             value={passwordData.current}
                             onChange={(e) => setPasswordData({ ...passwordData, current: e.target.value })}
                             className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 focus:outline-none focus:border-blue-500 transition-colors"
-                            style={{ fontFamily: "Inter, sans-serif" }}
+                            style={{ fontFamily: "var(--font-sans)" }}
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.security.newPassword}
                           </label>
                           <input
@@ -405,11 +405,11 @@ export function ProfilePage() {
                             value={passwordData.new}
                             onChange={(e) => setPasswordData({ ...passwordData, new: e.target.value })}
                             className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 focus:outline-none focus:border-blue-500 transition-colors"
-                            style={{ fontFamily: "Inter, sans-serif" }}
+                            style={{ fontFamily: "var(--font-sans)" }}
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <label className="block text-xs text-gray-500 mb-1.5" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.security.confirmPassword}
                           </label>
                           <input
@@ -417,13 +417,13 @@ export function ProfilePage() {
                             value={passwordData.confirm}
                             onChange={(e) => setPasswordData({ ...passwordData, confirm: e.target.value })}
                             className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-900 focus:outline-none focus:border-blue-500 transition-colors"
-                            style={{ fontFamily: "Inter, sans-serif" }}
+                            style={{ fontFamily: "var(--font-sans)" }}
                           />
                         </div>
                         <button
                           onClick={handlePasswordChange}
                           className="w-full px-4 py-2 rounded-lg text-sm text-white cursor-pointer"
-                          style={{ backgroundColor: primary, fontFamily: "Inter, sans-serif" }}
+                          style={{ backgroundColor: primary, fontFamily: "var(--font-sans)" }}
                         >
                           {t.security.updatePassword}
                         </button>
@@ -448,10 +448,10 @@ export function ProfilePage() {
                           />
                         </div>
                         <div>
-                          <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <p className="text-sm text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.security.twoFactor}
                           </p>
-                          <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <p className="text-xs text-gray-400" style={{ fontFamily: "var(--font-sans)" }}>
                             {t.security.twoFactorDesc}
                           </p>
                         </div>
@@ -477,14 +477,14 @@ export function ProfilePage() {
                 style={{ backgroundColor: "#ffffff" }}
               >
                 <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                  <h2 className="text-sm text-gray-700" style={{ fontFamily: "Inter, sans-serif" }}>
+                  <h2 className="text-sm text-gray-700" style={{ fontFamily: "var(--font-sans)" }}>
                     {t.sessions.title}
                   </h2>
                   {sessions.filter((s) => !s.current).length > 0 && (
                     <button
                       onClick={handleRevokeAllSessions}
                       className="px-3 py-1.5 rounded-lg text-xs hover:bg-gray-50 transition-colors cursor-pointer"
-                      style={{ color: danger, fontFamily: "Inter, sans-serif" }}
+                      style={{ color: danger, fontFamily: "var(--font-sans)" }}
                     >
                       {t.sessions.revokeAll}
                     </button>
@@ -522,19 +522,19 @@ export function ProfilePage() {
                           </div>
                           <div>
                             <div className="flex items-center gap-2 mb-1">
-                              <p className="text-sm text-gray-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                              <p className="text-sm text-gray-900" style={{ fontFamily: "var(--font-sans)" }}>
                                 {session.device}
                               </p>
                               {session.current && (
                                 <span
                                   className="px-2 py-0.5 rounded text-xs text-white"
-                                  style={{ backgroundColor: success, fontFamily: "Inter, sans-serif" }}
+                                  style={{ backgroundColor: success, fontFamily: "var(--font-sans)" }}
                                 >
                                   {t.sessions.current}
                                 </span>
                               )}
                             </div>
-                            <div className="space-y-0.5 text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
+                            <div className="space-y-0.5 text-xs text-gray-400" style={{ fontFamily: "var(--font-sans)" }}>
                               <p className="flex items-center gap-1.5">
                                 <MapPin style={{ width: "11px", height: "11px" }} />
                                 {session.location}
@@ -554,7 +554,7 @@ export function ProfilePage() {
                           <button
                             onClick={() => handleRevokeSession(session.id)}
                             className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-600 hover:border-red-200 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                            style={{ fontFamily: "Inter, sans-serif" }}
+                            style={{ fontFamily: "var(--font-sans)" }}
                           >
                             <LogOut style={{ width: "12px", height: "12px" }} />
                           </button>
@@ -575,7 +575,7 @@ export function ProfilePage() {
                 style={{ backgroundColor: "#FFF5F5", borderColor: "#FEE2E2" }}
               >
                 <div className="px-5 py-4 border-b" style={{ borderColor: "#FEE2E2" }}>
-                  <h2 className="text-sm" style={{ color: danger, fontFamily: "Inter, sans-serif" }}>
+                  <h2 className="text-sm" style={{ color: danger, fontFamily: "var(--font-sans)" }}>
                     {t.danger.title}
                   </h2>
                 </div>
@@ -584,17 +584,17 @@ export function ProfilePage() {
                   <div className="flex items-start gap-3 mb-4">
                     <AlertTriangle style={{ width: "18px", height: "18px", color: danger }} />
                     <div>
-                      <p className="text-sm text-gray-900 mb-1" style={{ fontFamily: "Inter, sans-serif" }}>
+                      <p className="text-sm text-gray-900 mb-1" style={{ fontFamily: "var(--font-sans)" }}>
                         {t.danger.delete}
                       </p>
-                      <p className="text-xs text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
+                      <p className="text-xs text-gray-500" style={{ fontFamily: "var(--font-sans)" }}>
                         {t.danger.deleteDesc}
                       </p>
                     </div>
                   </div>
                   <button
                     className="w-full px-4 py-2 rounded-lg text-sm text-white flex items-center justify-center gap-2 hover:opacity-90 transition-opacity cursor-pointer"
-                    style={{ backgroundColor: danger, fontFamily: "Inter, sans-serif" }}
+                    style={{ backgroundColor: danger, fontFamily: "var(--font-sans)" }}
                   >
                     <Trash2 style={{ width: "14px", height: "14px" }} />
                     {t.danger.delete}
@@ -610,10 +610,10 @@ export function ProfilePage() {
           className="px-6 py-3 border-t flex items-center justify-between"
           style={{ backgroundColor: "#ffffff", borderColor: "#E5E7EB" }}
         >
-          <p className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
+          <p className="text-xs text-gray-400" style={{ fontFamily: "var(--font-sans)" }}>
             © 2026 M10 Platform. All rights reserved.
           </p>
-          <div className="flex items-center gap-1.5 text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
+          <div className="flex items-center gap-1.5 text-xs text-gray-400" style={{ fontFamily: "var(--font-sans)" }}>
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: success }} />
             {lang === "tr"
               ? "Tüm sistemler çalışıyor"

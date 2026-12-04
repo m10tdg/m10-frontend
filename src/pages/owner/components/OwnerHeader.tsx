@@ -1,6 +1,8 @@
-import { LogOut, ShieldCheck } from "lucide-react";
+import { LogOut } from "lucide-react";
 
 import { LanguageSwitcher } from "@/shared/ui/LanguageSwitcher";
+import { ThemeToggle } from "@/shared/ui/ThemeToggle";
+import { BrandMark } from "@/shared/ui/BrandMark";
 import type { PlatformOwner } from "@/shared/stores/types";
 
 interface OwnerHeaderProps {
@@ -12,30 +14,23 @@ interface OwnerHeaderProps {
 
 export function OwnerHeader({ owner, badge, signOutLabel, onSignOut }: OwnerHeaderProps) {
   return (
-    <header className="flex items-center justify-between px-6 h-16 bg-gray-900 text-white">
-      <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-blue-600">
-          <ShieldCheck className="w-5 h-5" />
-        </div>
-        <div>
-          <p className="text-sm leading-tight">M10 Platform</p>
-          <p className="text-xs leading-tight text-gray-400">{badge}</p>
-        </div>
-      </div>
+    <header className="glass sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line px-4 sm:px-6">
+      <BrandMark subtitle={badge} />
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         {owner && (
-          <div className="hidden sm:block text-right">
-            <p className="text-sm leading-tight">{owner.name}</p>
-            <p className="text-xs leading-tight text-gray-400">{owner.email}</p>
+          <div className="mr-2 hidden text-right sm:block">
+            <p className="text-sm font-medium leading-tight text-ink-1">{owner.name}</p>
+            <p className="text-xs leading-tight text-ink-4">{owner.email}</p>
           </div>
         )}
+        <ThemeToggle />
         <LanguageSwitcher />
         <button
           onClick={onSignOut}
-          className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-gray-300 hover:bg-gray-800 hover:text-red-400 transition-colors cursor-pointer"
+          className="flex h-9 items-center gap-2 rounded-[10px] px-3 text-sm text-ink-3 transition-colors hover:bg-[color-mix(in_oklab,var(--signal-fail)_10%,transparent)] hover:text-fail cursor-pointer"
         >
-          <LogOut className="w-4 h-4" />
+          <LogOut className="h-4 w-4" />
           <span className="hidden md:inline">{signOutLabel}</span>
         </button>
       </div>

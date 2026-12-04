@@ -1,5 +1,4 @@
 import { Check } from "lucide-react";
-import { success, warning, danger } from "@/shared/styles/colors";
 
 interface PasswordStrengthIndicatorProps {
   password: string;
@@ -20,7 +19,8 @@ export function getPasswordStrength(password: string) {
 export function PasswordStrengthIndicator({ password, translations }: PasswordStrengthIndicatorProps) {
   const { checks, score } = getPasswordStrength(password);
 
-  const strengthColor = score <= 1 ? danger : score <= 2 ? warning : score <= 3 ? warning : success;
+  const strengthColor =
+    score <= 1 ? "var(--signal-fail)" : score <= 3 ? "var(--signal-warn)" : "var(--signal-pass)";
   const strengthLabel =
     score <= 1 ? translations.passwordStrength.weak :
     score <= 2 ? translations.passwordStrength.fair :
@@ -34,16 +34,16 @@ export function PasswordStrengthIndicator({ password, translations }: PasswordSt
         {[1, 2, 3, 4].map((step) => (
           <div
             key={step}
-            className="h-1 flex-1 rounded-full transition-colors"
-            style={{ backgroundColor: score >= step ? strengthColor : "#E5E7EB" }}
+            className="h-1 flex-1 rounded-full transition-colors duration-300"
+            style={{ backgroundColor: score >= step ? strengthColor : "var(--surface-3)" }}
           />
         ))}
       </div>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
+        <span className="text-xs text-ink-4">
           {translations.passwordStrength.label}
         </span>
-        <span className="text-xs" style={{ color: strengthColor, fontFamily: "Inter, sans-serif" }}>
+        <span className="font-mono text-xs font-medium" style={{ color: strengthColor }}>
           {strengthLabel}
         </span>
       </div>
@@ -53,11 +53,11 @@ export function PasswordStrengthIndicator({ password, translations }: PasswordSt
           <div key={key} className="flex items-center gap-1.5">
             <div
               className="w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 transition-colors"
-              style={{ backgroundColor: passed ? success : "#E5E7EB" }}
+              style={{ backgroundColor: passed ? "var(--signal-pass)" : "var(--surface-3)" }}
             >
               {passed && <Check className="w-2 h-2 text-white" strokeWidth={3} />}
             </div>
-            <span className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>
+            <span className={passed ? "text-xs text-ink-2" : "text-xs text-ink-4"}>
               {translations.passwordStrength.hints[key]}
             </span>
           </div>

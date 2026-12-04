@@ -1,47 +1,52 @@
 import { TrendingUp, TrendingDown } from "lucide-react";
-import { success, danger } from "@/shared/styles/colors";
+
+import { cssVars } from "@/shared/lib/motion";
 
 export function StatCard({
-  label, value, delta, deltaLabel, icon: Icon, color, bg,
+  label, value, delta, deltaLabel, icon: Icon, color,
 }: {
   label: string; value: string | number; delta?: number;
-  deltaLabel?: string; icon: React.ElementType; color: string; bg: string;
+  deltaLabel?: string; icon: React.ElementType; color: string;
+  /** Kept for API compatibility; the tile tint is now derived from `color` so it works in both themes. */
+  bg: string;
 }) {
   const positive = (delta ?? 0) >= 0;
   return (
     <div
-      className="rounded-2xl p-5 border border-gray-100 hover:shadow-md transition-all"
-      style={{ backgroundColor: "#ffffff" }}
+      className="panel panel-hover spot group overflow-hidden p-5"
+      style={cssVars({ "--tone": color })}
     >
-      <div className="flex items-start justify-between mb-4">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: bg }}>
-          <Icon style={{ width: "20px", height: "20px", color }} />
+      {/* Tone rule along the top edge */}
+      <span className="absolute inset-x-0 top-0 h-px origin-left scale-x-[0.18] bg-[var(--tone)] opacity-70 transition-transform duration-700 ease-out-expo group-hover:scale-x-100" />
+
+      <div className="mb-5 flex items-start justify-between">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[color-mix(in_oklab,var(--tone)_14%,transparent)]">
+          <Icon style={{ width: "19px", height: "19px", color }} strokeWidth={1.9} />
         </div>
         {delta !== undefined && (
           <div
-            className="flex items-center gap-1 text-xs"
-            style={{ color: positive ? success : danger, fontFamily: "Inter, sans-serif" }}
+            className="num flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium"
+            style={{
+              color: positive ? "var(--signal-pass)" : "var(--signal-fail)",
+              backgroundColor: positive
+                ? "color-mix(in oklab, var(--signal-pass) 12%, transparent)"
+                : "color-mix(in oklab, var(--signal-fail) 12%, transparent)",
+            }}
           >
             {positive ? (
-              <TrendingUp style={{ width: "14px", height: "14px" }} />
+              <TrendingUp style={{ width: "13px", height: "13px" }} />
             ) : (
-              <TrendingDown style={{ width: "14px", height: "14px" }} />
+              <TrendingDown style={{ width: "13px", height: "13px" }} />
             )}
             {Math.abs(delta)}%
           </div>
         )}
       </div>
-      <div className="text-gray-900 mb-1" style={{ fontSize: "1.75rem", fontFamily: "Inter, sans-serif" }}>
+      <div className="num mb-1.5 text-[1.85rem] font-medium leading-none tracking-[-0.02em] text-ink-1">
         {value}
       </div>
-      <div className="text-sm text-gray-500" style={{ fontFamily: "Inter, sans-serif" }}>
-        {label}
-      </div>
-      {deltaLabel && (
-        <div className="text-xs text-gray-400 mt-0.5" style={{ fontFamily: "Inter, sans-serif" }}>
-          {deltaLabel}
-        </div>
-      )}
+      <div className="text-[13.5px] text-ink-3">{label}</div>
+      {deltaLabel && <div className="mt-1 text-xs text-ink-4">{deltaLabel}</div>}
     </div>
   );
 }

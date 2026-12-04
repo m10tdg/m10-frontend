@@ -1,17 +1,12 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import {
-  ChevronLeft,
-  ChevronRight,
-  TestTube,
-  LogOut,
-  BadgeAlert,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
+import clsx from "clsx";
 
 import { useLangStore } from "@/shared/stores/langStore";
 import { useUserStore } from "@/shared/stores/user-store";
 import { navTranslations } from "@/shared/config/translations/adminDashboard";
 import { navItems } from "@/shared/ui/admin/config";
-import {primary} from '@/shared/styles/colors'
+import { BrandMark } from "@/shared/ui/BrandMark";
 
 interface AdminSidebarProps {
   collapsed: boolean;
@@ -19,7 +14,6 @@ interface AdminSidebarProps {
 }
 
 export function AdminSidebar({ collapsed, setCollapsed }: AdminSidebarProps) {
-  
   const { lang } = useLangStore();
   const navigate = useNavigate();
   const location = useLocation();
@@ -32,48 +26,24 @@ export function AdminSidebar({ collapsed, setCollapsed }: AdminSidebarProps) {
     navigate("/login", { replace: true });
   };
 
+  const tenantName = currentUser?.tenant?.name ?? "Admin";
+
   return (
     <aside
-      className="flex flex-col h-screen sticky top-0 transition-all duration-300 z-40 border-r"
+      className="sticky top-0 z-40 flex h-screen flex-col border-r border-line bg-surface-1 transition-[width,min-width] duration-300 ease-out-expo"
       style={{
-        width: collapsed ? "64px" : "240px",
-        backgroundColor: "#111827",
-        borderColor: "#1F2937",
-        minWidth: collapsed ? "64px" : "240px",
+        width: collapsed ? "68px" : "248px",
+        minWidth: collapsed ? "68px" : "248px",
       }}
     >
       {/* Logo */}
-      <div
-        className="flex items-center gap-3 px-4 border-b"
-        style={{ height: "64px", borderColor: "#1F2937" }}
-      >
-        <div
-          className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-          style={{ backgroundColor: primary }}
-        >
-          <TestTube className="w-4 h-4 text-white" />
-        </div>
-        {!collapsed && (
-          <div className="overflow-hidden">
-            <span
-              className="text-white text-sm whitespace-nowrap"
-              style={{ fontFamily: "Inter, sans-serif" }}
-            >
-              M10 Platform
-            </span>
-            <p
-              className="text-xs whitespace-nowrap"
-              style={{ color: "#6B7280", fontFamily: "Inter, sans-serif" }}
-            >
-              Admin Panel
-            </p>
-          </div>
-        )}
+      <div className="flex h-16 items-center border-b border-line px-4">
+        <BrandMark compact={collapsed} subtitle="Admin Panel" />
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 py-4 overflow-y-auto overflow-x-hidden">
-        <div className="space-y-0.5 px-2">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4">
+        <div className="space-y-0.5 px-2.5">
           {navItems.map(({ key, icon: Icon, path }) => {
             const isActive =
               path === "/admin"
@@ -84,34 +54,41 @@ export function AdminSidebar({ collapsed, setCollapsed }: AdminSidebarProps) {
                 key={key}
                 onClick={() => navigate(path)}
                 title={collapsed ? tx[key] : undefined}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left group cursor-pointer"
-                style={{
-                  backgroundColor: isActive ? primary : "transparent",
-                  color: isActive ? "#ffffff" : "#9CA3AF",
-                  fontFamily: "Inter, sans-serif",
-                }}
-                onMouseEnter={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.backgroundColor = "#1F2937";
-                    e.currentTarget.style.color = "#F9FAFB";
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.backgroundColor = "transparent";
-                    e.currentTarget.style.color = "#9CA3AF";
-                  }
-                }}
+                aria-current={isActive ? "page" : undefined}
+                className={clsx(
+                  "group relative flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left transition-colors cursor-pointer",
+                  isActive
+                    ? "bg-accent-soft text-ink-1"
+                    : "text-ink-3 hover:bg-surface-2 hover:text-ink-1",
+                )}
               >
-                <Icon className="w-4.5 h-4.5 shrink-0" style={{ width: "18px", height: "18px" }} />
+                {/* Active rail */}
+                <span
+                  className={clsx(
+                    "absolute -left-2.5 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-accent transition-transform duration-300 ease-out-expo",
+                    isActive ? "scale-y-100" : "scale-y-0",
+                  )}
+                />
+                <Icon
+                  className={clsx(
+                    "shrink-0 transition-colors",
+                    isActive ? "text-accent-ink" : "text-ink-4 group-hover:text-ink-2",
+                  )}
+                  style={{ width: "18px", height: "18px" }}
+                  strokeWidth={isActive ? 2.1 : 1.8}
+                />
                 {!collapsed && (
-                  <span className="text-sm whitespace-nowrap overflow-hidden">{tx[key]}</span>
+                  <span
+                    className={clsx(
+                      "overflow-hidden whitespace-nowrap text-[14px]",
+                      isActive && "font-medium",
+                    )}
+                  >
+                    {tx[key]}
+                  </span>
                 )}
                 {!collapsed && key === "users" && (
-                  <span
-                    className="ml-auto text-xs px-1.5 py-0.5 rounded-full"
-                    style={{ backgroundColor: isActive ? "rgba(255,255,255,0.2)" : "#374151", color: isActive ? "#fff" : "#9CA3AF" }}
-                  >
+                  <span className="num ml-auto rounded-md border border-line px-1.5 py-px text-[11px] text-ink-3">
                     12
                   </span>
                 )}
@@ -121,52 +98,37 @@ export function AdminSidebar({ collapsed, setCollapsed }: AdminSidebarProps) {
         </div>
       </nav>
 
-      {/* Admin badge */}
+      {/* Tenant badge */}
       {!collapsed && (
-        <div className="px-4 pb-3">
-          <div
-            className="flex items-center gap-2 px-3 py-2 rounded-xl"
-            style={{ backgroundColor: "#1F2937" }}
-          >
-            <BadgeAlert className="w-4 h-4 shrink-0" style={{ color: "#FAB005" }} />
+        <div className="px-3 pb-3">
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_oklab,var(--signal-warn)_16%,transparent)] font-mono text-[11px] font-semibold text-warn">
+              {tenantName.slice(0, 2).toUpperCase()}
+            </span>
             <div className="min-w-0">
-              <p className="text-xs text-white truncate" style={{ fontFamily: "Inter, sans-serif" }}>
-                {currentUser?.tenant?.name ?? "Admin"}
-              </p>
-              <p className="text-xs truncate" style={{ color: "#6B7280", fontFamily: "Inter, sans-serif" }}>
-                {currentUser?.email}
-              </p>
+              <p className="truncate text-[13px] font-medium text-ink-1">{tenantName}</p>
+              <p className="truncate text-xs text-ink-4">{currentUser?.email}</p>
             </div>
           </div>
         </div>
       )}
 
       {/* Logout */}
-      <div className="px-2 pb-3 border-t" style={{ borderColor: "#1F2937", paddingTop: "12px" }}>
+      <div className="border-t border-line px-2.5 pb-3 pt-3">
         <button
           onClick={handleSignOut}
           title={collapsed ? tx.logout : undefined}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-left"
-          style={{ color: "#6B7280", fontFamily: "Inter, sans-serif" }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = "#1F2937";
-            e.currentTarget.style.color = "#FA5252";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = "transparent";
-            e.currentTarget.style.color = "#6B7280";
-          }}
+          className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-ink-3 transition-colors hover:bg-[color-mix(in_oklab,var(--signal-fail)_10%,transparent)] hover:text-fail cursor-pointer"
         >
           <LogOut style={{ width: "18px", height: "18px", flexShrink: 0 }} />
-          {!collapsed && <span className="text-sm">{tx.logout}</span>}
+          {!collapsed && <span className="text-[14px]">{tx.logout}</span>}
         </button>
       </div>
 
       {/* Collapse toggle */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="absolute -right-3 top-20 w-6 h-6 rounded-full border flex items-center justify-center transition-colors z-50"
-        style={{ backgroundColor: "#111827", borderColor: "#374151", color: "#9CA3AF" }}
+        className="absolute -right-3 top-20 z-50 flex h-6 w-6 items-center justify-center rounded-full border border-line-strong bg-surface-1 text-ink-3 shadow-[var(--shadow-card)] transition-colors hover:text-ink-1 cursor-pointer"
         aria-label={collapsed ? tx.expand : tx.collapse}
       >
         {collapsed ? (

@@ -1,5 +1,5 @@
 import { AlertCircle } from "lucide-react";
-import { primary, danger } from "@/shared/styles/colors";
+import clsx from "clsx";
 
 interface InputFieldProps {
   id: string;
@@ -22,12 +22,18 @@ export function InputField({
   const hasError = Boolean(error);
   return (
     <div>
-      <label htmlFor={id} className="block text-sm text-gray-700 mb-1.5" style={{ fontFamily: "Inter, sans-serif" }}>
+      <label htmlFor={id} className="mb-1.5 block text-[13.5px] font-medium text-ink-2">
         {label}
       </label>
-      <div className="relative">
-        <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-          <Icon className="w-4.5 h-4.5" style={{ color: hasError ? danger : "#9CA3AF", width: "18px", height: "18px" }} />
+      <div className="group relative">
+        <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+          <Icon
+            className={clsx(
+              "transition-colors",
+              hasError ? "text-fail" : "text-ink-4 group-focus-within:text-accent-ink",
+            )}
+            style={{ width: "17px", height: "17px" }}
+          />
         </div>
         <input
           id={id}
@@ -37,19 +43,14 @@ export function InputField({
           onChange={(e) => onChange(e.target.value)}
           onBlur={onBlur}
           autoComplete={autoComplete}
-          className="w-full pl-10 pr-10 py-2.5 rounded-xl border text-sm text-gray-900 outline-none transition-all placeholder:text-gray-400"
-          style={{
-            fontFamily: "Inter, sans-serif",
-            borderColor: hasError ? danger : "#E5E7EB",
-            backgroundColor: hasError ? "#FFF5F5" : "#ffffff",
-            boxShadow: hasError ? `0 0 0 3px rgba(250,82,82,0.1)` : "none",
-          }}
-          onFocus={(e) => {
-            if (!hasError) {
-              e.currentTarget.style.borderColor = primary;
-              e.currentTarget.style.boxShadow = `0 0 0 3px rgba(76,110,245,0.12)`;
-            }
-          }}
+          aria-invalid={hasError || undefined}
+          aria-describedby={hasError ? `${id}-error` : undefined}
+          className={clsx(
+            "h-11 w-full rounded-xl border pl-10 pr-10 text-[15px] text-ink-1 outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-ink-4",
+            hasError
+              ? "border-fail bg-[color-mix(in_oklab,var(--signal-fail)_6%,var(--surface-1))] shadow-[0_0_0_3px_color-mix(in_oklab,var(--signal-fail)_14%,transparent)]"
+              : "border-line-strong bg-surface-1 hover:border-ink-4 focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-soft)]",
+          )}
         />
         {rightElement && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -58,8 +59,8 @@ export function InputField({
         )}
       </div>
       {hasError && (
-        <p className="mt-1.5 text-xs flex items-center gap-1" style={{ color: danger, fontFamily: "Inter, sans-serif" }}>
-          <AlertCircle className="w-3.5 h-3.5" />
+        <p id={`${id}-error`} className="mt-1.5 flex items-center gap-1.5 text-xs text-fail">
+          <AlertCircle className="h-3.5 w-3.5" />
           {error}
         </p>
       )}

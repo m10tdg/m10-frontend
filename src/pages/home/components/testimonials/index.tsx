@@ -1,99 +1,71 @@
 import { useLangStore } from '@/shared/stores/langStore'
 import { translations } from '@/shared/config/translations/home'
-import { bg } from '@/shared/styles/colors'
+import { cssVars } from '@/shared/lib/motion'
 import { StarRating } from '@/shared/ui/StarRating'
+import { SectionHeader } from '../section-header'
 
 export function TestimonialsWidget() {
-  
   const { lang } = useLangStore()
   const tx = translations[lang]
 
-  return(
-    <>
-      <section className="py-20 px-4" style={{ backgroundColor: "#ffffff" }}>
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-14">
-            <span
-              className="inline-block px-3 py-1 rounded-full text-sm mb-3 border"
-              style={{
-                backgroundColor: "#F3F0FF",
-                borderColor: "#D9D0FF",
-                color: "#7048E8",
-                fontFamily: "Inter, sans-serif",
-              }}
-            >
-              {tx.testimonials.badge}
-            </span>
-            <h2
-              className="mb-4"
-              style={{ fontSize: "2rem", color: "#111827", fontFamily: "Inter, sans-serif" }}
-            >
-              {tx.testimonials.title}
-            </h2>
-            <p
-              className="text-gray-500 max-w-2xl mx-auto"
-              style={{ fontFamily: "Inter, sans-serif", lineHeight: 1.7 }}
-            >
-              {tx.testimonials.subtitle}
-            </p>
-          </div>
+  return (
+    <section className="border-t border-line bg-surface-1 px-4 py-24 sm:px-6 lg:px-8 lg:py-32">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeader
+          index="05"
+          badge={tx.testimonials.badge}
+          title={tx.testimonials.title}
+          subtitle={tx.testimonials.subtitle}
+        />
 
-          <div className="grid md:grid-cols-3 gap-6">
-            {tx.testimonials.items.map(
-              (
-                item: {
-                  name: string;
-                  role: string;
-                  avatar: string;
-                  text: string;
-                  rating: number;
-                },
-                idx: number
-              ) => (
-                <div
-                  key={idx}
-                  className="flex flex-col p-7 rounded-2xl border border-gray-100 hover:shadow-md transition-all"
-                  style={{ backgroundColor: bg }}
-                >
-                  {/* Stars */}
+        <div className="grid gap-5 md:grid-cols-3">
+          {tx.testimonials.items.map(
+            (
+              item: {
+                name: string;
+                role: string;
+                avatar: string;
+                text: string;
+                rating: number;
+              },
+              idx: number
+            ) => (
+              <figure
+                key={idx}
+                data-reveal
+                style={cssVars({ '--d': idx })}
+                className={
+                  'panel panel-hover spot flex flex-col bg-[var(--bg)] p-7 ' +
+                  (idx === 1 ? 'md:translate-y-8' : '')
+                }
+              >
+                <div className="flex items-center justify-between">
                   <StarRating count={item.rating} />
-
-                  {/* Quote */}
-                  <p
-                    className="mt-4 mb-6 text-sm text-gray-600 flex-1"
-                    style={{ fontFamily: "Inter, sans-serif", lineHeight: 1.7 }}
-                  >
-                    "{item.text}"
-                  </p>
-
-                  {/* Author */}
-                  <div className="flex items-center gap-3 pt-4 border-t border-gray-200">
-                    <img
-                      src={item.avatar}
-                      alt={item.name}
-                      className="w-11 h-11 rounded-full object-cover"
-                    />
-                    <div>
-                      <div
-                        className="text-sm text-gray-900"
-                        style={{ fontFamily: "Inter, sans-serif" }}
-                      >
-                        {item.name}
-                      </div>
-                      <div
-                        className="text-xs text-gray-400"
-                        style={{ fontFamily: "Inter, sans-serif" }}
-                      >
-                        {item.role}
-                      </div>
-                    </div>
-                  </div>
+                  <span aria-hidden className="font-display text-5xl leading-none text-line-strong">
+                    &ldquo;
+                  </span>
                 </div>
-              )
-            )}
-          </div>
+
+                <blockquote className="mt-5 mb-7 flex-1 text-[15.5px] leading-[1.7] text-ink-2">
+                  {item.text}
+                </blockquote>
+
+                <figcaption className="flex items-center gap-3 border-t border-line pt-5">
+                  <img
+                    src={item.avatar}
+                    alt={item.name}
+                    className="h-11 w-11 rounded-full object-cover ring-1 ring-line-strong"
+                  />
+                  <div>
+                    <div className="text-[14.5px] font-medium text-ink-1">{item.name}</div>
+                    <div className="text-[13px] text-ink-3">{item.role}</div>
+                  </div>
+                </figcaption>
+              </figure>
+            )
+          )}
         </div>
-      </section>
-      </>
+      </div>
+    </section>
   )
 }

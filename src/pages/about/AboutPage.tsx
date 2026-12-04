@@ -1,10 +1,12 @@
-import { ArrowRight, Eye, Layers3, UsersRound } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Eye, Layers3, UsersRound } from "lucide-react";
 
 import { FooterWidget } from "@/pages/home/components/footer";
 import { NavbarWidget } from "@/pages/home/components/navbar";
 import { aboutHelpTranslations } from "@/shared/config/translations/aboutHelp";
 import { useLangStore } from "@/shared/stores/langStore";
+import { cssVars } from "@/shared/lib/motion";
+import { MaskLines } from "@/shared/ui/Kinetic";
+import { Callout, CalloutLink, PageHero } from "@/shared/ui/MarketingBlocks";
 
 const principleIcons = [Layers3, Eye, UsersRound];
 
@@ -13,47 +15,55 @@ export function AboutPage() {
   const tx = aboutHelpTranslations[lang].about;
 
   return (
-    <div className="min-h-screen bg-surface-bg font-sans">
+    <div className="min-h-screen bg-bg font-sans">
       <NavbarWidget />
       <main>
-        <section className="relative overflow-hidden bg-white px-4 py-20 sm:px-6 sm:py-28">
-          <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-blue-50" />
-          <div className="relative mx-auto max-w-7xl">
-            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
-              {tx.eyebrow}
+        <PageHero eyebrow={tx.eyebrow} title={tx.title} subtitle={tx.subtitle} />
+
+        {/* Mission: editorial split */}
+        <section className="px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20" data-reveal="mask">
+            <div>
+              <p className="kicker mb-5">
+                <b>01</b>
+                {tx.missionTitle}
+              </p>
+            </div>
+            <p className="font-display text-[clamp(1.5rem,2.8vw,2.35rem)] font-medium leading-[1.3] tracking-[-0.02em] text-ink-1">
+              <MaskLines lines={[tx.missionDescription]} />
             </p>
-            <h1 className="max-w-3xl text-4xl font-semibold leading-tight tracking-tight text-gray-950 sm:text-6xl">
-              {tx.title}
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-gray-600">{tx.subtitle}</p>
           </div>
         </section>
 
-        <section className="px-4 py-16 sm:px-6 sm:py-20">
-          <div className="mx-auto grid max-w-7xl gap-8 rounded-3xl bg-gray-950 p-8 text-white sm:p-12 lg:grid-cols-[0.7fr_1.3fr] lg:items-center">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{tx.missionTitle}</h2>
-            <p className="text-lg leading-8 text-gray-300">{tx.missionDescription}</p>
-          </div>
-        </section>
-
-        <section className="bg-white px-4 py-16 sm:px-6 sm:py-20">
+        {/* Principles */}
+        <section className="border-y border-line bg-surface-1 px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
           <div className="mx-auto max-w-7xl">
-            <h2 className="mb-10 text-3xl font-semibold tracking-tight text-gray-950 sm:text-4xl">
-              {tx.principlesTitle}
-            </h2>
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="mb-12" data-reveal="mask">
+              <p className="kicker mb-5">
+                <b>02</b>
+              </p>
+              <h2 className="display-lg max-w-3xl text-ink-1">
+                <MaskLines lines={[tx.principlesTitle]} />
+              </h2>
+            </div>
+            <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
               {tx.principles.map((principle, index) => {
                 const Icon = principleIcons[index];
                 return (
                   <article
                     key={principle.title}
-                    className="rounded-2xl border border-gray-200 bg-white p-7 shadow-sm"
+                    data-reveal
+                    style={cssVars({ "--d": index })}
+                    className="spot group relative flex min-h-[260px] flex-col bg-[var(--bg)] p-8"
                   >
-                    <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                      <Icon className="h-6 w-6" />
-                    </span>
-                    <h3 className="text-lg font-semibold text-gray-900">{principle.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-gray-600">{principle.description}</p>
+                    <div className="flex items-start justify-between">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-line-strong text-ink-1 transition-colors group-hover:text-accent-ink">
+                        <Icon className="h-5 w-5" strokeWidth={1.75} />
+                      </span>
+                      <span className="num text-xs text-ink-4">0{index + 1}</span>
+                    </div>
+                    <h3 className="mt-auto pt-10 text-lg text-ink-1">{principle.title}</h3>
+                    <p className="mt-2.5 text-[14.5px] leading-[1.7] text-ink-3">{principle.description}</p>
                   </article>
                 );
               })}
@@ -61,29 +71,17 @@ export function AboutPage() {
           </div>
         </section>
 
-        <section className="px-4 py-16 sm:px-6 sm:py-20">
-          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-3xl bg-blue-50 p-8 sm:flex-row sm:items-center sm:p-10">
-            <div>
-              <h2 className="text-2xl font-semibold text-gray-950">{tx.ctaTitle}</h2>
-              <p className="mt-2 text-gray-600">{tx.ctaDescription}</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800"
-              >
-                {tx.contact}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/help"
-                className="rounded-xl border border-blue-200 bg-white px-5 py-3 text-sm font-semibold text-blue-800 transition hover:bg-blue-100"
-              >
-                {tx.help}
-              </Link>
-            </div>
+        <div className="px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <Callout
+              title={tx.ctaTitle}
+              description={tx.ctaDescription}
+              to="/contact"
+              action={tx.contact}
+              secondary={<CalloutLink to="/help">{tx.help}</CalloutLink>}
+            />
           </div>
-        </section>
+        </div>
       </main>
       <FooterWidget />
     </div>

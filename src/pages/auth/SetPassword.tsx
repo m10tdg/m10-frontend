@@ -77,8 +77,8 @@ export function SetPasswordPage() {
 
   return (
     <AuthLayout footerLinks={[]}>
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="h-1.5 w-full bg-linear-to-r from-gray-800 to-blue-600" />
+      <div className="panel overflow-hidden shadow-[var(--shadow-lift)]">
+        <div className="h-px w-full bg-linear-to-r from-transparent via-accent to-transparent opacity-60" />
 
         <div className="px-8 py-8">
           {stage === "checking" && (
@@ -90,7 +90,7 @@ export function SetPasswordPage() {
               <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 bg-red-50">
                 <AlertCircle className="w-7 h-7 text-red-600" />
               </div>
-              <h1 className="text-gray-900 mb-2 text-2xl font-semibold">{tx.invalidTitle}</h1>
+              <h1 className="text-ink-1 mb-2 text-[1.75rem] tracking-[-0.025em]">{tx.invalidTitle}</h1>
               <p className="text-sm text-gray-500">{tx.invalidText}</p>
             </div>
           )}
@@ -100,13 +100,13 @@ export function SetPasswordPage() {
               <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 bg-green-50">
                 <CheckCircle2 className="w-7 h-7 text-green-600" />
               </div>
-              <h1 className="text-gray-900 mb-2 text-2xl font-semibold">{tx.successTitle}</h1>
+              <h1 className="text-ink-1 mb-2 text-[1.75rem] tracking-[-0.025em]">{tx.successTitle}</h1>
               <p className="text-sm text-gray-500 mb-6">
                 {tx.successText.replace("{email}", account.email)}
               </p>
               <Link
                 to={loginPath}
-                className="inline-flex items-center justify-center w-full py-3 rounded-xl text-white text-sm bg-gray-900 hover:bg-gray-800 transition-colors"
+                className="btn btn-primary w-full h-12 text-[15px]"
               >
                 {tx.goToLogin}
               </Link>
@@ -116,10 +116,10 @@ export function SetPasswordPage() {
           {stage === "form" && account && (
             <>
               <div className="text-center mb-8">
-                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 bg-gray-100">
-                  <KeyRound className="w-7 h-7 text-gray-800" />
+                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5 border border-line bg-surface-2">
+                  <KeyRound className="w-6 h-6 text-ink-1" strokeWidth={1.75} />
                 </div>
-                <h1 className="text-gray-900 mb-1 text-2xl font-semibold">{tx.title}</h1>
+                <h1 className="text-ink-1 mb-1 text-[1.75rem] tracking-[-0.025em]">{tx.title}</h1>
                 <p className="text-sm text-gray-500">
                   {tx.greeting.replace("{name}", account.name).replace("{email}", account.email)}
                 </p>
@@ -175,7 +175,7 @@ export function SetPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-white text-sm transition-colors mt-2 bg-gray-900 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-[15px] font-medium mt-2 btn-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {loading ? tx.submitting : tx.submit}
                 </button>

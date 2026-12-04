@@ -186,7 +186,7 @@ export function AdminDashboard() {
     !!envs && envs.browsers.every((b) => b.available) && envs.grids.every((g) => g.reachable);
 
   const panel = "rounded-2xl border border-gray-100 bg-white";
-  const font = { fontFamily: "Inter, sans-serif" };
+  const font = { fontFamily: "var(--font-sans)" };
 
   return (
     <div className="flex min-h-screen" style={{ backgroundColor: bg, ...font }}>

@@ -1,10 +1,12 @@
-import { ArrowRight, LockKeyhole, ShieldCheck, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, LockKeyhole, ShieldCheck, type LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { FooterWidget } from "@/pages/home/components/footer";
 import { NavbarWidget } from "@/pages/home/components/navbar";
 import { legalTranslations, type LegalPageCopy } from "@/shared/config/translations/legal";
 import { useLangStore } from "@/shared/stores/langStore";
+import { cssVars } from "@/shared/lib/motion";
+import { Callout, PageHero } from "@/shared/ui/MarketingBlocks";
 
 interface LegalLayoutProps {
   copy: LegalPageCopy;
@@ -12,68 +14,93 @@ interface LegalLayoutProps {
   relatedTo: string;
 }
 
+const anchor = (i: number) => `section-${i + 1}`;
+
 function LegalLayout({ copy, icon: Icon, relatedTo }: LegalLayoutProps) {
   return (
-    <div className="min-h-screen bg-surface-bg font-sans">
+    <div className="min-h-screen bg-bg font-sans">
       <NavbarWidget />
       <main>
-        <section className="bg-white px-4 py-16 sm:px-6 sm:py-24">
-          <div className="mx-auto max-w-4xl">
-            <span className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-              <Icon className="h-6 w-6" />
-            </span>
-            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
-              {copy.eyebrow}
-            </p>
-            <h1 className="text-4xl font-semibold tracking-tight text-gray-950 sm:text-5xl">
-              {copy.title}
-            </h1>
-            <p className="mt-5 text-lg leading-8 text-gray-600">{copy.subtitle}</p>
+        <PageHero
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          subtitle={copy.subtitle}
+          icon={<Icon className="h-5 w-5" strokeWidth={1.75} />}
+          narrow
+        />
 
-            <div className="mt-12 space-y-6">
-              {copy.sections.map((section) => (
-                <section
-                  key={section.title}
-                  className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-7"
-                >
-                  <h2 className="text-xl font-semibold text-gray-950">{section.title}</h2>
-                  {section.items && (
-                    <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-600 marker:text-blue-500">
-                      {section.items.map((item) => (
-                        <li key={item}>{item}</li>
+        <div className="px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+          <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[220px_1fr]">
+            {/* Table of contents */}
+            <nav className="hidden lg:block" aria-label={copy.title}>
+              <ol className="sticky top-28 space-y-1 border-l border-line">
+                {copy.sections.map((section, i) => (
+                  <li key={section.title}>
+                    <a
+                      href={`#${anchor(i)}`}
+                      className="-ml-px flex gap-3 border-l border-transparent py-1.5 pl-4 text-[13.5px] leading-snug text-ink-3 transition-colors hover:border-ink-1 hover:text-ink-1"
+                    >
+                      <span className="num text-ink-4">{String(i + 1).padStart(2, "0")}</span>
+                      {section.title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+
+            {/* Document */}
+            <div className="max-w-3xl">
+              <div className="divide-y divide-line border-y border-line">
+                {copy.sections.map((section, i) => (
+                  <section
+                    key={section.title}
+                    id={anchor(i)}
+                    data-reveal
+                    style={cssVars({ "--d": Math.min(i, 3) })}
+                    className="scroll-mt-24 grid gap-4 py-9 sm:grid-cols-[3rem_1fr]"
+                  >
+                    <span className="num pt-1.5 text-xs text-ink-4">{String(i + 1).padStart(2, "0")}</span>
+                    <div>
+                      <h2 className="text-[1.4rem] tracking-[-0.015em] text-ink-1">{section.title}</h2>
+                      {section.items && (
+                        <ul className="mt-5 space-y-3">
+                          {section.items.map((item) => (
+                            <li key={item} className="flex gap-3 text-[15.5px] leading-[1.7] text-ink-2">
+                              <span className="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-accent" />
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {section.paragraphs?.map((paragraph) => (
+                        <p key={paragraph} className="mt-4 text-[15.5px] leading-[1.75] text-ink-2">
+                          {paragraph}
+                        </p>
                       ))}
-                    </ul>
-                  )}
-                  {section.paragraphs?.map((paragraph) => (
-                    <p key={paragraph} className="mt-4 text-sm leading-6 text-gray-600">
-                      {paragraph}
-                    </p>
-                  ))}
-                </section>
-              ))}
-            </div>
-
-            <section className="mt-12 flex flex-col justify-between gap-6 rounded-3xl bg-gray-950 p-8 text-white sm:flex-row sm:items-center sm:p-10">
-              <div>
-                <h2 className="text-2xl font-semibold">{copy.contactTitle}</h2>
-                <p className="mt-2 max-w-2xl leading-7 text-gray-300">{copy.contactDescription}</p>
+                    </div>
+                  </section>
+                ))}
               </div>
-              <Link
-                to="/contact"
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500"
-              >
-                {copy.contact}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </section>
 
-            <div className="mt-8 text-center">
-              <Link to={relatedTo} className="text-sm font-medium text-blue-700 hover:text-blue-900">
+              <Link
+                to={relatedTo}
+                className="group mt-8 inline-flex items-center gap-1.5 text-[15px] font-medium text-accent-ink"
+              >
                 {copy.related}
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
             </div>
           </div>
-        </section>
+
+          <div className="mx-auto mt-20 max-w-6xl">
+            <Callout
+              title={copy.contactTitle}
+              description={copy.contactDescription}
+              to="/contact"
+              action={copy.contact}
+            />
+          </div>
+        </div>
       </main>
       <FooterWidget />
     </div>

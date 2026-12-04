@@ -1,87 +1,52 @@
+import { ArrowUpRight } from 'lucide-react'
+
 import { useLangStore } from '@/shared/stores/langStore'
 import { translations } from '@/shared/config/translations/home'
-import { bg, success } from '@/shared/styles/colors'
+import { cssVars } from '@/shared/lib/motion'
+import { SectionHeader } from '../section-header'
 import { testTypeConfig } from './config'
 
 export function TestTypesWidget() {
-
   const { lang } = useLangStore()
   const tx = translations[lang]
 
   return (
-    <>
-      <section id="tests" className="py-20 px-4" style={{ backgroundColor: "#ffffff" }}>
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-14">
-            <span
-              className="inline-block px-3 py-1 rounded-full text-sm mb-3 border"
-              style={{
-                backgroundColor: "#EBFBEE",
-                borderColor: "#B2F2BB",
-                color: success,
-                fontFamily: "Inter, sans-serif",
-              }}
-            >
-              {tx.testTypes.badge}
-            </span>
-            <h2
-              className="mb-4"
-              style={{ fontSize: "2rem", color: "#111827", fontFamily: "Inter, sans-serif" }}
-            >
-              {tx.testTypes.title}
-            </h2>
-            <p
-              className="text-gray-500 max-w-2xl mx-auto"
-              style={{ fontFamily: "Inter, sans-serif", lineHeight: 1.7 }}
-            >
-              {tx.testTypes.subtitle}
-            </p>
-          </div>
+    <section id="tests" className="scroll-mt-20 px-4 py-24 sm:px-6 lg:px-8 lg:py-32">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeader
+          index="03"
+          badge={tx.testTypes.badge}
+          title={tx.testTypes.title}
+          subtitle={tx.testTypes.subtitle}
+        />
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {tx.testTypes.items.map(
-              (item: { title: string; desc: string }, idx: number) => {
-                const cfg = testTypeConfig[idx];
-                const Icon = cfg.icon;
-                return (
-                  <div
-                    key={idx}
-                    className="group p-6 rounded-2xl border border-gray-100 hover:border-gray-200 hover:shadow-md transition-all cursor-default"
-                    style={{ backgroundColor: bg }}
-                  >
-                    <div className="flex items-start gap-4">
-                      <div
-                        className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-                        style={{ backgroundColor: cfg.bg }}
-                      >
-                        <Icon className="w-5 h-5" style={{ color: cfg.color }} />
-                      </div>
-                      <div>
-                        <h3
-                          className="mb-1 text-gray-900"
-                          style={{ fontSize: "0.9375rem", fontFamily: "Inter, sans-serif" }}
-                        >
-                          {item.title}
-                        </h3>
-                        <p
-                          className="text-sm text-gray-500"
-                          style={{ fontFamily: "Inter, sans-serif", lineHeight: 1.6 }}
-                        >
-                          {item.desc}
-                        </p>
-                      </div>
+        <div className="grid gap-px border-y border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          {tx.testTypes.items.map((item: { title: string; desc: string }, idx: number) => {
+            const cfg = testTypeConfig[idx]
+            const Icon = cfg.icon
+            return (
+              <article
+                key={idx}
+                data-reveal
+                style={cssVars({ '--d': idx % 3, '--tone': cfg.color })}
+                className="spot group relative cursor-default bg-[var(--bg)] px-1 py-8 transition-colors duration-300 hover:bg-surface-1 sm:px-6"
+              >
+                <div className="flex items-start gap-5">
+                  <span className="num pt-1 text-xs text-ink-4">{String(idx + 1).padStart(2, '0')}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-3">
+                      <Icon className="h-[18px] w-[18px] text-[var(--tone)]" strokeWidth={1.9} />
+                      <h3 className="text-[17px] text-ink-1">{item.title}</h3>
+                      <ArrowUpRight className="ml-auto h-4 w-4 -translate-x-1 translate-y-1 text-ink-4 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100" />
                     </div>
+                    <p className="mt-3 text-[14.5px] leading-[1.65] text-ink-3">{item.desc}</p>
                   </div>
-                );
-              }
-            )}
-          </div>
+                </div>
+              </article>
+            )
+          })}
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   )
 }
-
-
-
-

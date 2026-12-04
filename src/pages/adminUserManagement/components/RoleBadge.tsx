@@ -21,7 +21,7 @@ export function RoleBadge({ role, label, size = "sm" }: RoleBadgeProps) {
   return (
     <span
       className={`inline-flex items-center ${padding} rounded-md border ${fontSize} whitespace-nowrap`}
-      style={{ backgroundColor: colors.bg, color: colors.text, borderColor: colors.border, fontFamily: "Inter, sans-serif" }}
+      style={{ backgroundColor: colors.bg, color: colors.text, borderColor: colors.border, fontFamily: "var(--font-sans)" }}
     >
       {label}
     </span>

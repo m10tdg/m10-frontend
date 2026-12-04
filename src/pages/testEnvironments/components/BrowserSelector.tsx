@@ -50,7 +50,7 @@ export function BrowserSelector({ selected, onChange, multi = false, availabilit
                 ? "border-blue-500 bg-blue-50 text-blue-700"
                 : "border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
             }`}
-            style={{ fontFamily: "Inter, sans-serif" }}
+            style={{ fontFamily: "var(--font-sans)" }}
           >
             <span>{BROWSER_ICONS[b.value]}</span>
             {b.label}

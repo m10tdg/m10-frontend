@@ -41,7 +41,7 @@ export function StatusBadge({ status, size = "sm" }: Props) {
   return (
     <span
       className={`${padding} ${fontSize} rounded-full font-medium whitespace-nowrap`}
-      style={{ backgroundColor: config.bg, color: config.color, fontFamily: "Inter, sans-serif" }}
+      style={{ backgroundColor: config.bg, color: config.color, fontFamily: "var(--font-sans)" }}
     >
       {label}
     </span>

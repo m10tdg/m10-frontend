@@ -4,7 +4,8 @@ export const secondary = "#ADB5BD";
 export const success = "#40C057";
 export const warning = "#FAB005";
 export const danger = "#FA5252";
-export const bg = "#F8F9FA";
+// Follows the active theme (see index.css).
+export const bg = "var(--bg)";
 
 
 

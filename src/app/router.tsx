@@ -31,6 +31,7 @@ import { ContactPage } from "@/pages/contact/ContactPage";
 import { BlogPage, BlogPostPage } from "@/pages/blog/BlogPages";
 import { AboutPage } from "@/pages/about/AboutPage";
 import { HelpCenterPage } from "@/pages/help/HelpCenterPage";
+import { DocsPage } from "@/pages/docs/DocsPage";
 import { OwnerBlogsPage } from "@/pages/owner/OwnerBlogs";
 import { PrivacyPage, SecurityPage } from "@/pages/legal/LegalPages";
 import { FeaturesPage } from "@/pages/marketing/FeaturesPage";
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
       { path: "/contact", element: <ContactPage /> },
       { path: "/about", element: <AboutPage /> },
       { path: "/help", element: <HelpCenterPage /> },
+      { path: "/docs", element: <DocsPage /> },
       { path: "/features", element: <FeaturesPage /> },
       { path: "/pricing", element: <PricingPage /> },
       { path: "/privacy", element: <PrivacyPage /> },

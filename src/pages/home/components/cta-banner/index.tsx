@@ -1,67 +1,68 @@
 import { useLangStore } from '@/shared/stores/langStore'
 import { translations } from '@/shared/config/translations/home'
-import { primary,bg } from '@/shared/styles/colors'
-import { Play, ChevronRight } from 'lucide-react'
+import { cssVars } from '@/shared/lib/motion'
+import { MaskLines } from '@/shared/ui/Kinetic'
+import { ArrowRight, ChevronRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 export function CtaBannerWidget() {
-  
   const { lang } = useLangStore()
   const tx = translations[lang]
   const navigate = useNavigate()
 
-  return(
-    <>
-      <section id="cta" className="py-20 px-4" style={{ backgroundColor: bg }}>
-        <div className="max-w-7xl mx-auto">
+  return (
+    <section id="cta" className="scroll-mt-20 px-4 py-24 sm:px-6 lg:px-8 lg:py-28">
+      <div className="mx-auto max-w-7xl">
+        {/* Inverse block: dark in light mode, light in dark mode */}
+        <div
+          data-reveal="mask"
+          className="spot relative overflow-hidden rounded-[1.75rem] px-6 py-16 sm:px-14 sm:py-24"
+          style={cssVars({
+            backgroundColor: 'var(--surface-inverse)',
+            color: 'var(--bg)',
+            '--spot-color': 'color-mix(in oklab, var(--accent) 22%, transparent)',
+          })}
+        >
           <div
-            className="rounded-3xl px-8 py-16 text-center text-white relative overflow-hidden"
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
             style={{
-              background: `linear-gradient(135deg, ${primary} 0%, #7048E8 100%)`,
+              backgroundImage:
+                'linear-gradient(color-mix(in oklab, var(--bg) 9%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--bg) 9%, transparent) 1px, transparent 1px)',
+              backgroundSize: '56px 56px',
+              maskImage: 'linear-gradient(115deg, transparent 35%, #000 100%)',
+              WebkitMaskImage: 'linear-gradient(115deg, transparent 35%, #000 100%)',
             }}
-          >
-            {/* Decorations */}
-            <div className="absolute top-0 right-0 w-64 h-64 rounded-full opacity-20 translate-x-24 -translate-y-24 bg-white" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full opacity-10 -translate-x-16 translate-y-16 bg-white" />
+          />
 
-            <div className="relative">
-              <h2
-                className="mb-4"
-                style={{ fontSize: "clamp(1.5rem, 3vw, 2.25rem)", fontFamily: "Inter, sans-serif" }}
-              >
-                {tx.cta.title}
+          <div className="relative grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+            <div>
+              <p className="mb-6 font-mono text-xs uppercase tracking-[0.12em] opacity-60">06 — M10 Platform</p>
+              <h2 className="display-lg max-w-2xl">
+                <MaskLines lines={[tx.cta.title]} />
               </h2>
-              <p
-                className="mb-8 max-w-2xl mx-auto opacity-85"
-                style={{ fontFamily: "Inter, sans-serif", lineHeight: 1.7 }}
-              >
-                {tx.cta.subtitle}
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <button
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm transition-opacity hover:opacity-90 cursor-pointer"
-                  style={{
-                    backgroundColor: "#ffffff",
-                    color: primary,
-                    fontFamily: "Inter, sans-serif",
-                  }}
-                >
-                  <Play className="w-4 h-4" />
+            </div>
+
+            <div data-reveal style={cssVars({ '--d': 3 })}>
+              <p className="mb-8 max-w-md text-[16.5px] leading-[1.7] opacity-75">{tx.cta.subtitle}</p>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <button className="btn btn-primary h-12 px-6 text-base">
                   {tx.cta.cta1}
+                  <ArrowRight className="btn-arrow h-4 w-4" />
                 </button>
                 <button
                   onClick={() => navigate("/contact")}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm border border-white/40 text-white hover:bg-white/10 transition-colors cursor-pointer"
-                  style={{ fontFamily: "Inter, sans-serif" }}
+                  className="btn h-12 border px-6 text-base transition-colors hover:bg-[color-mix(in_oklab,var(--bg)_8%,transparent)]"
+                  style={{ borderColor: 'color-mix(in oklab, var(--bg) 28%, transparent)' }}
                 >
                   {tx.cta.cta2}
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="btn-arrow h-4 w-4" />
                 </button>
               </div>
             </div>
           </div>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   )
 }

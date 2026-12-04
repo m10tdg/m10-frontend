@@ -23,15 +23,15 @@ export function TestCard({ url, meta, status, timestamp, extra, onView }: Props)
       onClick={onView}
     >
       <div className="flex-1 min-w-0">
-        <p className="text-sm text-gray-900 truncate" style={{ fontFamily: "Inter, sans-serif" }}>{url}</p>
+        <p className="text-sm text-gray-900 truncate" style={{ fontFamily: "var(--font-sans)" }}>{url}</p>
         <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
-          <span style={{ fontFamily: "Inter, sans-serif" }}>{meta}</span>
-          {extra && <span className="text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>· {extra}</span>}
+          <span style={{ fontFamily: "var(--font-sans)" }}>{meta}</span>
+          {extra && <span className="text-gray-400" style={{ fontFamily: "var(--font-sans)" }}>· {extra}</span>}
         </div>
       </div>
       <div className="flex items-center gap-3 shrink-0">
         <StatusBadge status={status} />
-        <span className="text-xs text-gray-400" style={{ fontFamily: "Inter, sans-serif" }}>{formatDate(timestamp, lang)}</span>
+        <span className="text-xs text-gray-400" style={{ fontFamily: "var(--font-sans)" }}>{formatDate(timestamp, lang)}</span>
         {onView && (
           <button
             onClick={(e) => {
@@ -39,7 +39,7 @@ export function TestCard({ url, meta, status, timestamp, extra, onView }: Props)
               onView();
             }}
             className="text-xs text-blue-500 hover:underline cursor-pointer"
-            style={{ fontFamily: "Inter, sans-serif" }}
+            style={{ fontFamily: "var(--font-sans)" }}
           >
             {t.actions.view}
           </button>
